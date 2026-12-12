@@ -18,8 +18,8 @@
 </div>
 </header>
 <main>
-<section aria-labelledby="entryTitle">
-<div class="row"><h2 id="entryTitle">Dodaj rybę</h2><button id="cancel" hidden>Anuluj edycję</button></div>
+<section aria-label="Wprowadzanie ryby">
+<div class="row" id="editHeading" hidden><h2>Edytuj rybę</h2><button id="cancel">Anuluj edycję</button></div>
 <div class="chips" id="shortcuts" aria-label="Najczęściej wybierane gatunki"></div>
 <label>Więcej gatunków<select id="species"></select></label>
 <div class="display" style="margin-top:12px"><div><small>Długość</small><strong id="length">—</strong></div><div><small>Punkty za rybę</small><strong id="points">—</strong></div></div>
@@ -175,8 +175,7 @@ function renderEntry() {
   const full = editing === null && catches.length >= limit;
   el('add').disabled = !valid || full;
   el('add').textContent = editing === null ? '+ Dodaj rybę' : 'Zapisz zmianę';
-  el('entryTitle').textContent = editing === null ? 'Dodaj rybę' : 'Edytuj rybę';
-  el('cancel').hidden = editing === null;
+  el('editHeading').hidden = editing === null;
   notice(full ? 'Osiągnięto limit 15 ryb.' : '');
 }
 function resetEntry() {
@@ -224,7 +223,7 @@ function renderResults() {
       species.value = fish.species;
       input = String(fish.length / 10).replace('.',',');
       renderEntry();
-      el('entryTitle').scrollIntoView({block:'nearest'});
+      el('editHeading').scrollIntoView({block:'nearest'});
       species.focus({preventScroll:true});
     }, {'aria-label':'Edytuj rybę ' + (index + 1)}));
     controls.append(button('×', () => {
