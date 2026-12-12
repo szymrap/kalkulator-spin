@@ -7,14 +7,20 @@
 *{box-sizing:border-box} :root{font:16px system-ui,sans-serif;color:#142f30;background:#eaf1ee;--ink:#142f30;--muted:#496661;--line:#d5e2dd;--green:#006454} body{margin:0} header{background:#102f2e;color:white} .bar,main{max-width:1120px;margin:auto;padding:20px} .bar{display:flex;align-items:center;justify-content:space-between;gap:12px} h1,h2,p{margin:0} h1{font-size:clamp(1.13rem,3vw,1.65rem)} h2{font-size:1.15rem} main{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start} section,dialog{background:white;border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0} button,select,input{font:inherit} button,select{cursor:pointer} button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:#edf5f2;color:var(--ink);font-weight:650;padding:7px 12px} button:hover{filter:brightness(.95)} button:disabled{opacity:.55;cursor:default} :focus-visible{outline:3px solid #197cbe;outline-offset:2px} .primary{background:var(--green);color:white;border-color:var(--green)} .ghost{background:transparent;color:inherit;border-color:#789690} .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} label{display:block;color:var(--muted);font-size:.875rem} select,input[type=number],.measure input{display:block;width:100%;margin-top:5px;border:1px solid #9db8af;border-radius:9px;padding:10px;background:white;color:var(--ink)} .chips{display:flex;gap:4px;margin:10px 0 16px;overflow-x:auto} .chips button{flex:1 1 auto;font-size:.8rem;padding-inline:clamp(3px,1vw,8px)} .chips button:focus-visible{outline-offset:-3px} .chips button[aria-pressed=true]{background:#c9e8dc;border-color:#6b9f90} .display,.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px} .display>div,.summary>div{background:#edf5f2;border-radius:12px;padding:12px;min-width:0} small{display:block;color:var(--muted)} strong{display:block;font-size:clamp(1.25rem,4vw,1.8rem);overflow-wrap:anywhere;font-variant-numeric:tabular-nums} .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0} .keypad button{font-size:1.35rem;min-height:52px} .actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px} .hint{color:var(--muted);font-size:.875rem;min-height:2.5em;margin-top:8px} .summary{margin:14px 0} .summary div:first-child{background:#d8f0e7} .list{list-style:none;padding:0;margin:0} .list li{display:grid;grid-template-columns:3ch minmax(0,1fr) auto;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0} .list .fish{min-width:0;overflow-wrap:anywhere} .list b{display:block} .list .controls{display:flex;gap:5px} .empty{color:var(--muted);padding:18px 0} dialog{width:min(560px,calc(100% - 24px));max-height:90dvh;overflow:auto;color:var(--ink)} dialog::backdrop{background:#102f2e91} form{display:grid;gap:14px} .measure{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .check{display:flex;align-items:center;gap:8px} .check input{width:20px;height:20px} #notice{grid-column:2;color:#925016;text-align:center;min-height:0;margin-top:0} [hidden]{display:none!important}
 #fishNumberHeading{margin-top:8px}.fish-number{color:var(--muted);font-variant-numeric:tabular-nums}
 .fish-tag{display:inline-block;margin-inline-start:6px;padding:2px 6px;border-radius:5px;background:#d8f0e7;color:#005143;font-size:.7rem;vertical-align:middle;white-space:nowrap}.fish-tag-min{background:#e8eef5;color:#294665}
-.entry-column{min-width:0}
-.site-footer{padding:12px 8px 0;color:var(--muted);font-size:.875rem;text-align:center;overflow-wrap:anywhere}
-.site-footer a{color:inherit}
+.copyright{margin-top:4px;color:#c0d3ce;font-size:.75rem;line-height:1.35;overflow-wrap:anywhere}
+.copyright a{color:inherit}
 @media(max-width:740px){main{grid-template-columns:1fr;gap:12px}.bar,main{padding:12px}section{padding:14px}.keypad button{min-height:48px}}
 </style>
-<header><div class="bar"><h1>Kalkulator spinningowy</h1><button class="ghost" id="settings">Ustawienia</button></div></header>
+<header>
+<div class="bar">
+<div>
+<h1>Kalkulator spinningowy</h1>
+<p class="copyright">Wszelkie prawa zastrzeżone - Szymon Rąpała <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a></p>
+</div>
+<button class="ghost" id="settings">Ustawienia</button>
+</div>
+</header>
 <main>
-<div class="entry-column">
 <section aria-labelledby="entryTitle">
 <div class="row"><h2 id="entryTitle">Dodaj rybę</h2><button id="cancel" hidden>Anuluj edycję</button></div>
 <div class="chips" id="shortcuts" aria-label="Najczęściej wybierane gatunki"></div>
@@ -28,10 +34,6 @@
 <p class="hint" id="notice" role="status" hidden></p>
 </div>
 </section>
-<footer class="site-footer">
-Wszelkie prawa zastrzeżone - Szymon Rąpała <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a>
-</footer>
-</div>
 <section aria-labelledby="resultsTitle">
 <div class="row"><h2 id="resultsTitle">Wynik zawodnika</h2><button id="next">Następny zawodnik</button></div>
 <div class="summary"><div><small>Suma punktów</small><strong id="total" aria-live="polite">0 pkt</strong></div><div><small>Najdłuższa ryba</small><strong id="longest">—</strong><small id="longestSpecies"></small></div></div>
