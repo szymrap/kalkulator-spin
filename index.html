@@ -41,7 +41,7 @@
 </section>
 </main>
 <footer class="site-footer">
-(C) Szymon Rąpała<br>
+© Szymon Rąpała<br>
 <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a><br>
 ver. 1.0
 </footer>
@@ -55,7 +55,7 @@ ver. 1.0
 <label>Punkty bazowe<input id="basePoints" type="number" min="0" max="999999" step="1" required></label>
 <label>Punkty za cm<input id="increment" type="number" min="0" max="999999" step="1" required></label>
 </div>
-<p class="hint">Zapis przeliczy wynik aktualnego zawodnika. Ryby poniżej nowego minimum pozostaną na liście z 0 pkt.</p>
+<label>Maksymalna liczba zgłoszonych ryb<input id="catchLimit" type="number" min="1" step="1" required></label>
 <div class="row"><button id="restore" type="button">Przywróć domyślne</button><button class="primary" type="submit">Zapisz ustawienia</button></div>
 <p id="settingsStatus" role="status"></p>
 </form>
@@ -87,26 +87,34 @@ group(['Lipień','Pstrąg potokowy','Pstrąg tęczowy','Pstrąg źródlany'],30,
 group(['Jaź','Kleń'],25,200,40);
 group(['Okoń'],20,100,20,0);
 
-const storageKey = 'kalkulator-spinningowy-reguly-v2';
+const storageKey = 'kalkulator-spinningowy-ustawienia-v3';
+const defaultLimit = 15;
 let rules = {...defaults};
+let limit = defaultLimit;
 try {
   const saved = localStorage.getItem(storageKey);
   if (saved !== null) {
-    rules = {...defaults, ...JSON.parse(saved)};
+    const settings = JSON.parse(saved);
+    rules = {...defaults, ...settings.rules};
+    if (Number.isSafeInteger(settings.limit) && settings.limit > 0) limit = settings.limit;
   } else {
-    const legacy = JSON.parse(localStorage.getItem('kalkulator-spinningowy-reguly-v1')) ?? {};
-    for (const [name, rule] of Object.entries(legacy)) {
-      if (!Object.hasOwn(defaults,name)) continue;
-      const base = rule.base * 10;
-      const priorDefault = name === 'Szczupak' || name === 'Sandacz';
-      if (base === defaults[name].base && rule.minimum === base && rule.exclusive === priorDefault
-          && rule.basePoints === defaults[name].basePoints && rule.increment === defaults[name].increment) continue;
-      rules[name] = {base, minimum:rule.minimum + Number(rule.exclusive),
-        basePoints:rule.basePoints, increment:rule.increment};
+    const previous = localStorage.getItem('kalkulator-spinningowy-reguly-v2');
+    if (previous !== null) {
+      rules = {...defaults, ...JSON.parse(previous)};
+    } else {
+      const legacy = JSON.parse(localStorage.getItem('kalkulator-spinningowy-reguly-v1')) ?? {};
+      for (const [name, rule] of Object.entries(legacy)) {
+        if (!Object.hasOwn(defaults,name)) continue;
+        const base = rule.base * 10;
+        const priorDefault = name === 'Szczupak' || name === 'Sandacz';
+        if (base === defaults[name].base && rule.minimum === base && rule.exclusive === priorDefault
+            && rule.basePoints === defaults[name].basePoints && rule.increment === defaults[name].increment) continue;
+        rules[name] = {base, minimum:rule.minimum + Number(rule.exclusive),
+          basePoints:rule.basePoints, increment:rule.increment};
+      }
     }
   }
 } catch {}
-const limit = 15;
 const catches = [];
 let input = '';
 let editing = null;
@@ -176,7 +184,7 @@ function renderEntry() {
   el('add').disabled = !valid || full;
   el('add').textContent = editing === null ? '+ Dodaj rybę' : 'Zapisz zmianę';
   el('editHeading').hidden = editing === null;
-  notice(full ? 'Osiągnięto limit 15 ryb.' : '');
+  notice(full ? 'Osiągnięto limit zgłoszeń (' + number.format(limit) + ').' : '');
 }
 function resetEntry() {
   editing = null;
@@ -185,12 +193,13 @@ function resetEntry() {
 }
 function renderResults() {
   let total = 0;
-  const qualified = catches.filter(fish => qualifies(fish.length,rules[fish.species]));
-  const lengths = qualified.map(fish => fish.length);
-  const maxLength = Math.max(...lengths);
-  const minLength = Math.min(...lengths);
-  const longest = qualified.find(fish => fish.length === maxLength);
-  const shortest = qualified.find(fish => fish.length === minLength);
+  let longest;
+  let shortest;
+  for (const fish of catches) {
+    if (!qualifies(fish.length,rules[fish.species])) continue;
+    if (!longest || fish.length > longest.length) longest = fish;
+    if (!shortest || fish.length < shortest.length) shortest = fish;
+  }
   el('fishList').replaceChildren();
   catches.forEach((fish,index) => {
     const rule = rules[fish.species];
@@ -295,7 +304,7 @@ function loadRule() {
 }
 function persist(success) {
   try {
-    localStorage.setItem(storageKey,JSON.stringify(rules));
+    localStorage.setItem(storageKey,JSON.stringify({rules,limit}));
     el('settingsStatus').textContent = success;
   } catch {
     el('settingsStatus').textContent = 'Zapisano na czas tej sesji.';
@@ -305,25 +314,35 @@ function persist(success) {
 el('settings').onclick = () => {
   ruleSpecies.value = species.value;
   loadRule();
+  el('catchLimit').value = limit;
   el('rulesDialog').showModal();
 };
 el('closeRules').onclick = () => el('rulesDialog').close();
 ruleSpecies.onchange = loadRule;
 el('rulesForm').onsubmit = event => {
   event.preventDefault();
+  const nextLimit = el('catchLimit').valueAsNumber;
+  if (!Number.isSafeInteger(nextLimit) || nextLimit < 1) {
+    el('settingsStatus').textContent = 'Podaj dodatnią, całkowitą liczbę ryb.';
+    el('catchLimit').focus();
+    return;
+  }
   rules[ruleSpecies.value] = {
     minimum:measurement(el('minimum').value.replace('.',',')),
     base:measurement(el('base').value.replace('.',',')),
     basePoints:el('basePoints').valueAsNumber,
     increment:el('increment').valueAsNumber,
   };
-  persist('Zapisano regułę dla gatunku ' + ruleSpecies.value + '.');
+  limit = nextLimit;
+  persist('Zapisano ustawienia. Limit zgłoszeń: ' + number.format(limit) + '.');
 };
 el('restore').onclick = () => {
-  if (!confirm('Przywrócić domyślne reguły dla wszystkich gatunków?')) return;
+  if (!confirm('Przywrócić domyślne reguły dla wszystkich gatunków i domyślny limit zgłoszeń?')) return;
   rules = {...defaults};
+  limit = defaultLimit;
   loadRule();
-  persist('Przywrócono domyślne reguły.');
+  el('catchLimit').value = limit;
+  persist('Przywrócono domyślne ustawienia.');
 };
 render();
 </script>
