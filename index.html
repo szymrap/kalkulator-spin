@@ -3,14 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalkulator spinningowy</title>
-<style>
-*{box-sizing:border-box} :root{font:16px system-ui,sans-serif;color:#142f30;background:#eaf1ee;--ink:#142f30;--muted:#496661;--line:#d5e2dd;--green:#006454} body{margin:0} header{background:#102f2e;color:white} .bar,main{max-width:1120px;margin:auto;padding:20px} .bar{display:flex;align-items:center;justify-content:space-between;gap:12px} h1,h2,p{margin:0} h1{font-size:clamp(1.13rem,3vw,1.65rem)} h2{font-size:1.15rem} main{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start} section,dialog{background:white;border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0} button,select,input{font:inherit} button,select{cursor:pointer} button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:#edf5f2;color:var(--ink);font-weight:650;padding:7px 12px} button:hover{filter:brightness(.95)} button:disabled{opacity:.55;cursor:default} :focus-visible{outline:3px solid #197cbe;outline-offset:2px} .primary{background:var(--green);color:white;border-color:var(--green)} .ghost{background:transparent;color:inherit;border-color:#789690} .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} label{display:block;color:var(--muted);font-size:.875rem} select,input[type=number],.measure input{display:block;width:100%;margin-top:5px;border:1px solid #9db8af;border-radius:9px;padding:10px;background:white;color:var(--ink)} .chips{display:flex;gap:4px;margin:10px 0 16px;overflow-x:auto} .chips button{flex:1 1 auto;font-size:.8rem;padding-inline:clamp(3px,1vw,8px)} .chips button:focus-visible{outline-offset:-3px} .chips button[aria-pressed=true]{background:#c9e8dc;border-color:#6b9f90} .display,.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px} .display>div,.summary>div{background:#edf5f2;border-radius:12px;padding:12px;min-width:0} small{display:block;color:var(--muted)} strong{display:block;font-size:clamp(1.25rem,4vw,1.8rem);overflow-wrap:anywhere;font-variant-numeric:tabular-nums} .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0} .keypad button{font-size:1.35rem;min-height:52px} .actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px} .hint{color:var(--muted);font-size:.875rem;min-height:2.5em;margin-top:8px} .summary{margin:14px 0} .summary div:first-child{background:#d8f0e7} .list{list-style:none;padding:0;margin:0} .list li{display:grid;grid-template-columns:3ch minmax(0,1fr) auto;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0} .list .fish{min-width:0;overflow-wrap:anywhere} .list b{display:block} .list .controls{display:flex;gap:5px} .empty{color:var(--muted);padding:18px 0} dialog{width:min(560px,calc(100% - 24px));max-height:90dvh;overflow:auto;color:var(--ink)} dialog::backdrop{background:#102f2e91} form{display:grid;gap:14px} .measure{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .check{display:flex;align-items:center;gap:8px} .check input{width:20px;height:20px} #notice{grid-column:2;color:#925016;text-align:center;min-height:0;margin-top:0} [hidden]{display:none!important}
-#fishNumberHeading{margin-top:8px}.fish-number{color:var(--muted);font-variant-numeric:tabular-nums}
-.fish-tag{display:inline-block;margin-inline-start:6px;padding:2px 6px;border-radius:5px;background:#d8f0e7;color:#005143;font-size:.7rem;vertical-align:middle;white-space:nowrap}.fish-tag-min{background:#e8eef5;color:#294665}
-.site-footer{padding:0 12px 20px;color:var(--muted);font-size:.75rem;line-height:1.35;text-align:center;overflow-wrap:anywhere}
-.site-footer a{color:inherit}
-@media(max-width:740px){main{grid-template-columns:1fr;gap:12px}.bar,main{padding:12px}section{padding:14px}.keypad button{min-height:48px}}
-</style>
+<link rel="stylesheet" href="css/style.css">
 <header>
 <div class="bar">
 <h1>Kalkulator spinningowy</h1>
@@ -22,7 +15,7 @@
 <div class="row" id="editHeading" hidden><h2>Edytuj rybę</h2><button id="cancel">Anuluj edycję</button></div>
 <div class="chips" id="shortcuts" aria-label="Najczęściej wybierane gatunki"></div>
 <label>Więcej gatunków<select id="species"></select></label>
-<div class="display" style="margin-top:12px"><div><small>Długość</small><strong id="length">—</strong></div><div><small>Punkty za rybę</small><strong id="points">—</strong></div></div>
+<div class="display"><div><small>Długość</small><strong id="length">—</strong></div><div><small>Punkty za rybę</small><strong id="points">—</strong></div></div>
 <p class="hint" id="rule"></p>
 <div class="keypad" id="keys" aria-label="Klawiatura długości"></div>
 <div class="actions">
@@ -43,7 +36,7 @@
 <footer class="site-footer">
 © Szymon Rąpała<br>
 <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a><br>
-ver. 1.0
+ver. 0.2
 </footer>
 <dialog id="rulesDialog" aria-labelledby="rulesTitle">
 <form id="rulesForm">
@@ -72,278 +65,7 @@ ver. 1.0
 <div class="row"><button type="submit" autofocus>Nie</button><button class="primary" id="confirmNextCompetitor" type="button">Tak</button></div>
 </form>
 </dialog>
-<script>
-'use strict';
-const defaults = {};
-function group(names, base, basePoints, increment, offset = 1) {
-  for (const name of names) defaults[name] = {minimum:base*10 + offset, base:base*10, basePoints, increment};
-}
-group(['Sum','Głowacica'],70,1000,100);
-group(['Troć jeziorowa'],50,750,50);
-group(['Szczupak','Sandacz'],45,500,50);
-group(['Boleń','Brzana'],40,400,50);
-group(['Łosoś','Troć'],35,350,40);
-group(['Lipień','Pstrąg potokowy','Pstrąg tęczowy','Pstrąg źródlany'],30,300,50);
-group(['Jaź','Kleń'],25,200,40);
-group(['Okoń'],20,100,20,0);
-
-const storageKey = 'kalkulator-spinningowy-ustawienia-v3';
-const defaultLimit = 15;
-let rules = {...defaults};
-let limit = defaultLimit;
-try {
-  const saved = localStorage.getItem(storageKey);
-  if (saved !== null) {
-    const settings = JSON.parse(saved);
-    rules = {...defaults, ...settings.rules};
-    if (Number.isSafeInteger(settings.limit) && settings.limit > 0) limit = settings.limit;
-  } else {
-    const previous = localStorage.getItem('kalkulator-spinningowy-reguly-v2');
-    if (previous !== null) {
-      rules = {...defaults, ...JSON.parse(previous)};
-    } else {
-      const legacy = JSON.parse(localStorage.getItem('kalkulator-spinningowy-reguly-v1')) ?? {};
-      for (const [name, rule] of Object.entries(legacy)) {
-        if (!Object.hasOwn(defaults,name)) continue;
-        const base = rule.base * 10;
-        const priorDefault = name === 'Szczupak' || name === 'Sandacz';
-        if (base === defaults[name].base && rule.minimum === base && rule.exclusive === priorDefault
-            && rule.basePoints === defaults[name].basePoints && rule.increment === defaults[name].increment) continue;
-        rules[name] = {base, minimum:rule.minimum + Number(rule.exclusive),
-          basePoints:rule.basePoints, increment:rule.increment};
-      }
-    }
-  }
-} catch {}
-const catches = [];
-let input = '';
-let editing = null;
-const el = (id) => document.getElementById(id);
-const species = el('species');
-const ruleSpecies = el('ruleSpecies');
-const number = new Intl.NumberFormat('pl-PL');
-const cm = value => String(value / 10).replace('.', ',') + ' cm';
-const pts = value => number.format(value) + ' pkt';
-const qualifies = (length, rule) => length > 0 && length >= rule.minimum;
-function score(length, rule) {
-  if (!qualifies(length, rule)) return 0;
-  return rule.basePoints + Math.max(0, Math.ceil(length / 10) - Math.ceil(rule.base / 10)) * rule.increment;
-}
-function measurement(value) {
-  if (!value) return 0;
-  const [whole, fraction = '0'] = value.split(',');
-  return Number(whole) * 10 + Number(fraction);
-}
-function button(label, action, attrs = {}) {
-  const item = document.createElement('button');
-  item.textContent = label;
-  item.type = 'button';
-  for (const [name,value] of Object.entries(attrs)) item.setAttribute(name,value);
-  item.addEventListener('click',action);
-  return item;
-}
-
-for (const name of Object.keys(defaults).sort((a,b) => a.localeCompare(b,'pl'))) {
-  species.add(new Option(name,name));
-  ruleSpecies.add(new Option(name,name));
-}
-species.value = 'Okoń';
-for (const name of ['Okoń','Szczupak','Sandacz','Pstrąg potokowy','Kleń','Boleń']) {
-  el('shortcuts').append(button(name, () => {species.value = name; renderEntry();}, {'data-species':name}));
-}
-function enter(key) {
-  if (key === '⌫') input = input.slice(0,-1);
-  else if (key === ',') {
-    if (!input.includes(',')) input = (input || '0') + ',';
-  } else if (input.includes(',')) {
-    if (input.endsWith(',')) input += key;
-  } else if (input.length < 3 || input === '0') {
-    input = input === '0' ? key : input + key;
-  }
-  renderEntry();
-}
-for (const key of ['7','8','9','4','5','6','1','2','3',',','0','⌫']) {
-  el('keys').append(button(key,() => enter(key), key === '⌫' ? {'aria-label':'Usuń ostatnią cyfrę'} : {}));
-}
-function notice(message = '') {
-  el('notice').textContent = message;
-  el('notice').hidden = !message;
-}
-function renderEntry() {
-  const rule = rules[species.value];
-  const value = measurement(input);
-  const valid = value > 0 && qualifies(value,rule);
-  el('length').textContent = input ? input + ' cm' : '—';
-  el('points').textContent = input ? pts(score(value,rule)) : '—';
-  const ruleHint = 'Minimum ' + cm(rule.minimum) + ' · ' + pts(rule.increment) + '/cm';
-  el('rule').textContent = input && !valid
-    ? 'Ryba poniżej wymiaru. ' + ruleHint + '.'
-    : ruleHint + (valid ? ' · do punktacji ' + Math.ceil(value / 10) + ' cm' : '');
-  for (const chip of el('shortcuts').children) chip.setAttribute('aria-pressed',chip.dataset.species === species.value);
-  const full = editing === null && catches.length >= limit;
-  el('add').disabled = !valid || full;
-  el('add').textContent = editing === null ? '+ Dodaj rybę' : 'Zapisz zmianę';
-  el('editHeading').hidden = editing === null;
-  notice(full ? 'Osiągnięto limit zgłoszeń (' + number.format(limit) + ').' : '');
-}
-function resetEntry() {
-  editing = null;
-  input = '';
-  renderEntry();
-}
-function renderResults() {
-  let total = 0;
-  let longest;
-  let shortest;
-  for (const fish of catches) {
-    if (!qualifies(fish.length,rules[fish.species])) continue;
-    if (!longest || fish.length > longest.length) longest = fish;
-    if (!shortest || fish.length < shortest.length) shortest = fish;
-  }
-  el('fishList').replaceChildren();
-  catches.forEach((fish,index) => {
-    const rule = rules[fish.species];
-    const valid = qualifies(fish.length,rule);
-    const points = score(fish.length,rule);
-    total += points;
-    const li = document.createElement('li');
-    const position = document.createElement('span');
-    position.className = 'fish-number';
-    position.textContent = (index + 1) + '.';
-    const info = document.createElement('div');
-    info.className = 'fish';
-    const name = document.createElement('b');
-    name.textContent = fish.species;
-    const addTag = (label, className) => {
-      const tag = document.createElement('span');
-      tag.className = className;
-      tag.textContent = label;
-      name.append(tag);
-    };
-    if (fish === longest) addTag('BIG FISH','fish-tag');
-    if (fish === shortest) addTag('MIN','fish-tag fish-tag-min');
-    const details = document.createElement('small');
-    details.textContent = cm(fish.length) + ' · ' + pts(points) + (valid ? '' : ' · poniżej minimum');
-    info.append(name,details);
-    const controls = document.createElement('div');
-    controls.className = 'controls';
-    controls.append(button('Edytuj', () => {
-      editing = index;
-      species.value = fish.species;
-      input = String(fish.length / 10).replace('.',',');
-      renderEntry();
-      el('editHeading').scrollIntoView({block:'nearest'});
-      species.focus({preventScroll:true});
-    }, {'aria-label':'Edytuj rybę ' + (index + 1)}));
-    controls.append(button('×', () => {
-      const dialog = el('deleteFishDialog');
-      el('deleteFishDetails').textContent = fish.species + ' ' + cm(fish.length).replace(' cm','cm');
-      el('confirmDeleteFish').onclick = () => {
-        dialog.close();
-        catches.splice(index,1);
-        if (editing === index) resetEntry();
-        else if (editing !== null && editing > index) editing--;
-        render();
-      };
-      dialog.showModal();
-    }, {'aria-label':'Usuń rybę ' + (index + 1)}));
-    li.append(position,info,controls);
-    el('fishList').append(li);
-  });
-  el('total').textContent = pts(total);
-  el('longest').textContent = longest ? cm(longest.length) : '—';
-  el('longestSpecies').textContent = longest?.species ?? '';
-  el('empty').hidden = catches.length > 0;
-  el('fishNumberHeading').hidden = catches.length === 0;
-  el('count').textContent = catches.length + ' / ' + limit;
-}
-function render() { renderEntry(); renderResults(); }
-species.addEventListener('change',renderEntry);
-el('clear').onclick = () => {input = ''; renderEntry();};
-el('cancel').onclick = resetEntry;
-el('add').onclick = () => {
-  if (el('add').disabled) return;
-  const fish = {species:species.value,length:measurement(input)};
-  if (editing === null) catches.push(fish);
-  else catches[editing] = fish;
-  resetEntry();
-  renderResults();
-};
-function startNextCompetitor() {
-  catches.length = 0;
-  species.value = 'Okoń';
-  resetEntry();
-  renderResults();
-}
-const nextCompetitorDialog = el('nextCompetitorDialog');
-el('next').onclick = () => {
-  if (catches.length) nextCompetitorDialog.showModal();
-  else startNextCompetitor();
-};
-el('confirmNextCompetitor').onclick = () => {
-  nextCompetitorDialog.close();
-  startNextCompetitor();
-};
-document.addEventListener('keydown', event => {
-  if (document.querySelector('dialog[open]') || event.ctrlKey || event.altKey || event.metaKey || event.target === species) return;
-  if (/^[0-9.,]$/.test(event.key) || event.key === 'Backspace') {
-    event.preventDefault();
-    enter(event.key === 'Backspace' ? '⌫' : event.key === '.' ? ',' : event.key);
-  } else if (event.key === '+' || (event.key === 'Enter' && event.target === document.body)) {
-    event.preventDefault();
-    el('add').click();
-  }
-});
-function loadRule() {
-  const rule = rules[ruleSpecies.value];
-  el('minimum').value = (rule.minimum / 10).toFixed(1).replace('.',',');
-  el('base').value = (rule.base / 10).toFixed(1).replace('.',',');
-  el('basePoints').value = rule.basePoints;
-  el('increment').value = rule.increment;
-  el('settingsStatus').textContent = '';
-}
-function persist(success) {
-  try {
-    localStorage.setItem(storageKey,JSON.stringify({rules,limit}));
-    el('settingsStatus').textContent = success;
-  } catch {
-    el('settingsStatus').textContent = 'Zapisano na czas tej sesji.';
-  }
-  render();
-}
-el('settings').onclick = () => {
-  ruleSpecies.value = species.value;
-  loadRule();
-  el('catchLimit').value = limit;
-  el('rulesDialog').showModal();
-};
-el('closeRules').onclick = () => el('rulesDialog').close();
-ruleSpecies.onchange = loadRule;
-el('rulesForm').onsubmit = event => {
-  event.preventDefault();
-  const nextLimit = el('catchLimit').valueAsNumber;
-  if (!Number.isSafeInteger(nextLimit) || nextLimit < 1) {
-    el('settingsStatus').textContent = 'Podaj dodatnią, całkowitą liczbę ryb.';
-    el('catchLimit').focus();
-    return;
-  }
-  rules[ruleSpecies.value] = {
-    minimum:measurement(el('minimum').value.replace('.',',')),
-    base:measurement(el('base').value.replace('.',',')),
-    basePoints:el('basePoints').valueAsNumber,
-    increment:el('increment').valueAsNumber,
-  };
-  limit = nextLimit;
-  persist('Zapisano ustawienia. Limit zgłoszeń: ' + number.format(limit) + '.');
-};
-el('restore').onclick = () => {
-  if (!confirm('Przywrócić domyślne reguły dla wszystkich gatunków i domyślny limit zgłoszeń?')) return;
-  rules = {...defaults};
-  limit = defaultLimit;
-  loadRule();
-  el('catchLimit').value = limit;
-  persist('Przywrócono domyślne ustawienia.');
-};
-render();
-</script>
+<script src="js/scoring.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
 </html>
