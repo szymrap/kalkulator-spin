@@ -15,7 +15,7 @@ Projekt służy do liczenia punktów i prowadzenia szybkiego rankingu w zawodach
 - Przy zmianie reguł punktacji i aktywnym rankingu z wynikami sędzia potwierdza „Zapisz i przelicz”. Anulowanie zachowuje ustawienia i wyniki. Zmiana samego limitu nie wymaga tego potwierdzenia.
 - Sędzia kończy ranking przyciskiem „Zakończ ranking” i potwierdza operację. Jeśli są jeszcze ryby w kalkulatorze, dialog uprzedza, że lista zostanie wyczyszczona. Archiwum przechowuje końcową tabelę, szczegóły połowów i kopię reguł. Lista zakończonych rankingów pokazuje liczbę uczestników i sumę wszystkich zapisanych ryb. Ponowne otwarcie strony zachowuje aktywny ranking. Po zakończeniu pierwszy kolejny wynik tworzy nowy ranking z innym UUID.
 - Lokalna kopia projektu działa bez sieci. Otwarta aplikacja generuje eksporty lokalnie w przeglądarce. Strona nie ma jeszcze Service Workera, instalacji jako PWA ani publikacji LIVE.
-- Stopka wyświetla `ver. 0.5`. Adresy CSS i JavaScript w `index.html` mają parametr `v` zgodny z wydaniem. Przy zmianie wersji w stopce zaktualizuj również te adresy, aby przeglądarka pobrała pliki odpowiadające nowemu HTML.
+- Stopka wyświetla `ver. 0.5.1`. Adresy CSS i JavaScript w `index.html` mają parametr `v` zgodny z wydaniem. Przy zmianie wersji w stopce zaktualizuj również te adresy, aby przeglądarka pobrała pliki odpowiadające nowemu HTML.
 
 ## Struktura i weryfikacja
 
@@ -66,7 +66,7 @@ Przypadki kontrolne dla domyślnych reguł. Okoń 19,9 cm jest poniżej minimum,
 
 ### Przenoszenie archiwum między sędziami
 
-- Archiwum jest lokalne dla witryny i profilu przeglądarki. Przy liście **Zakończone rankingi** dodaj **„Eksportuj archiwum”** i **„Importuj archiwum”**. W eksporcie można wybrać jeden, kilka lub wszystkie zakończone rankingi. Wersjonowany plik JSON zawiera ich UUID, dane zawodów, wyniki końcowe, połowy, kopię reguł oraz informacje o korektach.
+- Archiwum jest lokalne dla witryny i profilu przeglądarki. Po prawej od nagłówka **Zakończone zawody** znajdują się przyciski eksportu i importu archiwum. W eksporcie można wybrać jeden, kilka lub wszystkie zakończone rankingi. Wersjonowany plik JSON zawiera ich UUID, dane zawodów, wyniki końcowe, połowy, kopię reguł oraz informacje o korektach.
 - Przed importem pokaż podgląd zawodów do dodania i ewentualnych konfliktów. Import dopisuje brakujące rankingi, pozostawiając aktywny ranking, listę połowów i ustawienia kalkulatora w dotychczasowym stanie. Trzy lokalne zawody i jeden nowy ranking z pliku dają cztery pozycje w archiwum.
 - Identyfikuj rankingi po UUID. Ponowny import identycznego wpisu pomija go i pokazuje liczbę pominiętych pozycji. Ta sama nazwa z różnymi UUID oznacza osobne zawody. Ten sam UUID i różna treść oznaczają konflikt. Domyślnie zachowaj lokalny wpis. Jeśli sędzia chce przyjąć poprawioną wersję z pliku, pokaż obie wersje i wymagaj potwierdzenia podmiany konkretnego rankingu. Podsumowanie importu podaje liczbę dodanych, pominiętych i konfliktowych wpisów.
 

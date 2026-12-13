@@ -389,6 +389,18 @@ form {
 .archive-dialog .standings-scroll th:first-child { width: 4.75rem; }
 .archive-dialog .standings-scroll th:last-child { width: 23%; }
 
+.archive-list-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.archive-list-actions {
+  display: flex;
+  gap: 6px;
+}
+
 .archives {
   list-style: none;
   margin: 0;
@@ -576,6 +588,15 @@ form {
 }
 
 @media (max-width: 600px) {
+  .archive-list-actions button {
+    font-size: .875rem;
+    padding-inline: 8px;
+  }
+
+  .archive-list-actions button span {
+    display: none;
+  }
+
   .archive-header {
     grid-template-areas: 'toolbar toolbar' 'heading correction';
     column-gap: 8px;
@@ -587,6 +608,10 @@ form {
 }
 
 @media (max-width: 400px) {
+  .archive-list-header h2 {
+    font-size: 1rem;
+  }
+
   .archive-toolbar button {
     font-size: .875rem;
     padding-inline: 8px;

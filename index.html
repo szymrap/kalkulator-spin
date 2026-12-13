@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalkulator spinningowy</title>
-<link rel="stylesheet" href="css/style.css?v=0.5">
+<link rel="stylesheet" href="css/style.css?v=0.5.1">
 <header>
 <div class="bar">
 <h1>Kalkulator spinningowy</h1>
@@ -52,21 +52,21 @@
 <div id="activeStandings"></div>
 </section>
 <section aria-labelledby="archivedRankingsTitle">
-<div class="row"><h2 id="archivedRankingsTitle">Zakończone rankingi</h2>
-<div class="ranking-controls">
-<button id="exportArchive">Eksportuj archiwum</button>
-<button id="importArchive">Importuj archiwum</button>
+<div class="archive-list-header"><h2 id="archivedRankingsTitle">Zakończone zawody</h2>
+<div class="archive-list-actions">
+<button id="exportArchive" aria-label="Eksportuj archiwum">Eksportuj<span> archiwum</span></button>
+<button id="importArchive" aria-label="Importuj archiwum">Importuj<span> archiwum</span></button>
 <input id="archiveFileInput" type="file" accept=".json,application/json" hidden>
 </div></div>
 <p id="archiveTransferStatus" role="status" hidden></p>
-<p class="empty" id="noArchives">Zakończone rankingi pojawią się tutaj.</p>
+<p class="empty" id="noArchives">Zakończone zawody pojawią się tutaj.</p>
 <ul class="archives" id="archives"></ul>
 </section>
 </main>
 <footer class="site-footer">
 © Szymon Rąpała<br>
 <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a><br>
-ver. 0.5
+ver. 0.5.1
 </footer>
 <dialog id="rulesDialog" aria-labelledby="rulesTitle">
 <form id="rulesForm">
@@ -175,17 +175,17 @@ ver. 0.5
 <div class="row"><h2 id="pngPagesTitle">Pobierz strony PNG</h2><form method="dialog"><button autofocus>Zamknij</button></form></div>
 <div class="archive-options" id="pngPages"></div>
 </dialog>
-<script src="vendor/pdfmake/pdfmake.min.js?v=0.5"></script>
-<script src="vendor/pdfmake/vfs_fonts.js?v=0.5"></script>
-<script src="vendor/exceljs/exceljs.min.js?v=0.5"></script>
-<script src="js/scoring.js?v=0.5"></script>
-<script src="js/settings.js?v=0.5"></script>
-<script src="js/session.js?v=0.5"></script>
-<script src="js/workspace.js?v=0.5"></script>
-<script src="js/ranking.js?v=0.5"></script>
-<script src="js/archive.js?v=0.5"></script>
-<script src="js/ranking-export.js?v=0.5"></script>
-<script src="js/archive-view.js?v=0.5"></script>
-<script src="js/ranking-view.js?v=0.5"></script>
-<script src="js/app.js?v=0.5"></script>
+<script src="vendor/pdfmake/pdfmake.min.js?v=0.5.1"></script>
+<script src="vendor/pdfmake/vfs_fonts.js?v=0.5.1"></script>
+<script src="vendor/exceljs/exceljs.min.js?v=0.5.1"></script>
+<script src="js/scoring.js?v=0.5.1"></script>
+<script src="js/settings.js?v=0.5.1"></script>
+<script src="js/session.js?v=0.5.1"></script>
+<script src="js/workspace.js?v=0.5.1"></script>
+<script src="js/ranking.js?v=0.5.1"></script>
+<script src="js/archive.js?v=0.5.1"></script>
+<script src="js/ranking-export.js?v=0.5.1"></script>
+<script src="js/archive-view.js?v=0.5.1"></script>
+<script src="js/ranking-view.js?v=0.5.1"></script>
+<script src="js/app.js?v=0.5.1"></script>
 </html>
