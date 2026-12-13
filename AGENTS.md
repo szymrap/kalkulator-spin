@@ -11,7 +11,7 @@ Projekt służy do szybkiego liczenia punktów w zawodach spinningowych na telef
 - Bieżące ryby są zapisywane osobno pod kluczem `kalkulator-spinningowy-sesja-v1` po zatwierdzonym dodaniu, edycji, usunięciu i rozpoczęciu liczenia dla następnego zawodnika. Po ponownym otwarciu lista odtwarza kolejność i rzeczywiste długości, a aplikacja przelicza punkty według bieżących ustawień. Wpisywanie długości, wybór gatunku w formularzu i niezapisana edycja są tymczasowe. Błąd odczytu lub zapisu jest widoczny w panelu wyniku. Nieudany zapis pozostawia zmiany w pamięci karty, a następna zatwierdzona operacja ponawia zapis całej listy.
 - Zmiana reguł przelicza bieżącą listę. Ryba, która spadła poniżej nowego minimum, pozostaje na liście i zajmuje miejsce w limicie, otrzymuje 0 pkt i wypada z porównania długości. Obniżenie limitu zachowuje dodane ryby i blokuje kolejne, dopóki liczba zgłoszeń nie spadnie poniżej limitu.
 - Lokalna kopia projektu działa bez sieci. Strona nie ma jeszcze Service Workera, instalacji jako PWA, rankingu ani eksportu.
-- Stopka wyświetla `ver. 0.3`, zgodnie z etapem roadmapy.
+- Stopka wyświetla `ver. 0.3.1`, poprawkę wdrożeniową etapu 0.3. Adresy CSS i JavaScript w `index.html` mają parametr `v` zgodny z wydaniem. Przy zmianie wersji w stopce zaktualizuj również te adresy, aby przeglądarka pobrała pliki odpowiadające nowemu HTML.
 
 ## Struktura i weryfikacja
 
