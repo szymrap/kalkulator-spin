@@ -194,26 +194,40 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
       cell.textContent = label;
       headings.append(cell);
     }
+    if (actions.remove) {
+      const cell = document.createElement('th');
+      cell.scope = 'col';
+      cell.setAttribute('aria-label', 'Akcje');
+      headings.append(cell);
+    }
     const body = table.createTBody();
     for (const row of rows) {
       const tr = body.insertRow();
       tr.insertCell().textContent = row.longest ? row.place + '.' : 'NK (' + row.place + ')';
       const nameCell = tr.insertCell();
       nameCell.textContent = row.name;
+      tr.insertCell().textContent = pts(row.total);
+      const longestCell = tr.insertCell();
+      longestCell.textContent = row.longest ? cm(row.longest.length) : '—';
       if (actions.edit) {
         const controls = document.createElement('div');
         controls.className = 'ranking-controls';
         controls.append(button('Edytuj', () => actions.edit(row), {'aria-label': 'Edytuj wynik: ' + row.name}));
         if (actions.remove) {
-          controls.append(button('Usuń', () => actions.remove(row), {'aria-label': 'Usuń wynik: ' + row.name}));
+          controls.classList.add('standing-actions');
+          controls.append(button('×', () => actions.remove(row), {
+            class: 'standing-remove',
+            title: 'Usuń wynik',
+            'aria-label': 'Usuń wynik: ' + row.name,
+          }));
+          tr.insertCell().append(controls);
+        } else {
+          nameCell.append(controls);
         }
-        nameCell.append(controls);
       }
       if (!actions.remove && row.catches.length) {
         nameCell.append(fishDetails(row));
       }
-      tr.insertCell().textContent = pts(row.total);
-      tr.insertCell().textContent = row.longest ? cm(row.longest.length) : '—';
     }
     wrapper.append(table);
     container.append(wrapper);

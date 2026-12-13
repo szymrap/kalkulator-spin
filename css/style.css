@@ -373,9 +373,27 @@ form {
 .standings-scroll th:nth-child(3) { width: 17%; }
 .standings-scroll th:nth-child(4) { width: max(5.2rem, 20%); }
 
+#activeStandings th:nth-child(4) { width: 20%; }
+#activeStandings th:last-child { width: 7.5rem; }
+
 .standings-scroll .ranking-controls, .standings-scroll details {
   margin-top: 6px;
   font-size: .875rem;
+}
+
+.standings-scroll .standing-actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin-top: 0;
+}
+
+.standing-actions button {
+  white-space: nowrap;
+}
+
+.standing-actions .standing-remove {
+  min-width: 44px;
 }
 
 .standings-scroll details ul {
@@ -583,6 +601,21 @@ form {
     padding-inline: 3px;
     font-size: .875rem;
   }
+  #activeStandings th:first-child { width: 3rem; }
+  #activeStandings th:nth-child(3) { width: 15%; }
+  #activeStandings th:nth-child(4) { width: 20%; }
+  #activeStandings th:last-child { width: 5.7rem; }
+
+  .standing-actions button {
+    min-height: 34px;
+    padding: 4px 5px;
+    font-size: .8125rem;
+  }
+
+  .standing-actions .standing-remove {
+    min-width: 34px;
+  }
+
   .archive-dialog .standings-scroll th:first-child { width: 3.6rem; }
   .archive-dialog .standings-scroll th:last-child { width: 5.2rem; }
 }
