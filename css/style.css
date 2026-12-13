@@ -297,6 +297,12 @@ form {
   margin-top: 8px;
 }
 
+#sessionStatus {
+  color: #925016;
+  font-size: .875rem;
+  margin-bottom: 12px;
+}
+
 .fish-number {
   color: var(--muted);
   font-variant-numeric: tabular-nums;

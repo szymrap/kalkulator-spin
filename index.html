@@ -27,6 +27,7 @@
 <section aria-labelledby="resultsTitle">
 <div class="row"><h2 id="resultsTitle">Wynik zawodnika</h2><button id="next">Następny zawodnik</button></div>
 <div class="summary"><div><small>Suma punktów</small><strong id="total" aria-live="polite">0 pkt</strong></div><div><small>Najdłuższa ryba</small><strong id="longest">—</strong><small id="longestSpecies"></small></div></div>
+<p id="sessionStatus" role="status" hidden></p>
 <div class="row"><h2>Ryby</h2><small id="count">0 / 15</small></div>
 <p class="empty" id="empty">Dodane ryby pojawią się tutaj.</p>
 <small id="fishNumberHeading" aria-hidden="true" hidden>Lp.</small>
@@ -36,7 +37,7 @@
 <footer class="site-footer">
 © Szymon Rąpała<br>
 <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a><br>
-ver. 0.2
+ver. 0.3
 </footer>
 <dialog id="rulesDialog" aria-labelledby="rulesTitle">
 <form id="rulesForm">
@@ -67,5 +68,6 @@ ver. 0.2
 </dialog>
 <script src="js/scoring.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/session.js"></script>
 <script src="js/app.js"></script>
 </html>

@@ -7,10 +7,11 @@ Projekt służy do szybkiego liczenia punktów w zawodach spinningowych na telef
 - Otwórz [`index.html`](index.html) bezpośrednio w przeglądarce. Do sprawdzenia działania przez HTTP możesz uruchomić `python3 -m http.server 8000` w katalogu projektu i wejść na `http://localhost:8000`. Aplikacja używa zwykłych skryptów i ścieżek względnych. Działa jako pliki statyczne na GitHub Pages bez kompilacji i zależności uruchomieniowych.
 - Interfejs jest po polsku i ma układ dostosowany do wąskiego ekranu. Obsługuje 16 gatunków, skróty do sześciu z nich, klawiaturę ekranową i fizyczną oraz podgląd punktacji. Lista jednego zawodnika pokazuje kolejność zgłoszeń, punkty za ryby, sumę i najdłuższą rybę. Edycja działa również po osiągnięciu limitu. Usunięcie ryby i wyczyszczenie niepustej listy przez „Następny zawodnik” wymagają potwierdzenia.
 - Domyślny limit wynosi 15 ryb. Ustawienia pozwalają zapisać osobno wymiar bazowy, minimum punktowane, punkty bazowe i punkty za cm wybranego gatunku oraz wspólny limit. Przywracanie domyślnych wartości obejmuje wszystkie gatunki i limit.
-- `catches` przechowuje bieżące ryby wyłącznie w pamięci. Przeładowanie strony usuwa bieżący wynik. `localStorage` zapisuje wyłącznie konfigurację `{rules, limit}` pod kluczem `kalkulator-spinningowy-ustawienia-v3`. Odczyt uwzględnia wcześniejsze klucze `kalkulator-spinningowy-reguly-v2` i `kalkulator-spinningowy-reguly-v1`. Przy niedostępnym zapisie ustawienia działają podczas bieżącej sesji.
+- `localStorage` zapisuje konfigurację `{rules, limit}` pod kluczem `kalkulator-spinningowy-ustawienia-v3`. Odczyt uwzględnia wcześniejsze klucze `kalkulator-spinningowy-reguly-v2` i `kalkulator-spinningowy-reguly-v1`. Przy niedostępnym zapisie ustawienia działają podczas bieżącej sesji.
+- Bieżące ryby są zapisywane osobno pod kluczem `kalkulator-spinningowy-sesja-v1` po zatwierdzonym dodaniu, edycji, usunięciu i rozpoczęciu liczenia dla następnego zawodnika. Po ponownym otwarciu lista odtwarza kolejność i rzeczywiste długości, a aplikacja przelicza punkty według bieżących ustawień. Wpisywanie długości, wybór gatunku w formularzu i niezapisana edycja są tymczasowe. Błąd odczytu lub zapisu jest widoczny w panelu wyniku. Nieudany zapis pozostawia zmiany w pamięci karty, a następna zatwierdzona operacja ponawia zapis całej listy.
 - Zmiana reguł przelicza bieżącą listę. Ryba, która spadła poniżej nowego minimum, pozostaje na liście i zajmuje miejsce w limicie, otrzymuje 0 pkt i wypada z porównania długości. Obniżenie limitu zachowuje dodane ryby i blokuje kolejne, dopóki liczba zgłoszeń nie spadnie poniżej limitu.
-- Lokalna kopia projektu działa bez sieci. Strona nie ma jeszcze Service Workera, instalacji jako PWA, trwałego zapisu połowów, rankingu ani eksportu.
-- Stopka wyświetla `ver. 0.2`, zgodnie z ukończonym etapem roadmapy.
+- Lokalna kopia projektu działa bez sieci. Strona nie ma jeszcze Service Workera, instalacji jako PWA, rankingu ani eksportu.
+- Stopka wyświetla `ver. 0.3`, zgodnie z etapem roadmapy.
 
 ## Struktura i weryfikacja
 
@@ -20,10 +21,11 @@ Projekt służy do szybkiego liczenia punktów w zawodach spinningowych na telef
 | [`css/style.css`](css/style.css) | Wygląd i responsywny układ |
 | [`js/scoring.js`](js/scoring.js) | Domyślne reguły, konwersja pomiaru, kwalifikacja i naliczanie punktów |
 | [`js/settings.js`](js/settings.js) | Dialog ustawień, odczyt i zapis oraz zgodność z poprzednimi formatami konfiguracji |
+| [`js/session.js`](js/session.js) | Autozapis i odtwarzanie bieżących połowów |
 | [`js/app.js`](js/app.js) | Klawiatura, bieżące połowy, edycja i wyświetlanie wyniku |
-| [`tests/`](tests/) | Testy punktacji i ustawień w `node:test` |
+| [`tests/`](tests/) | Testy punktacji, ustawień i sesji w `node:test` |
 
-Uruchom `node --test` w katalogu projektu, korzystając z Node.js 18 lub nowszego. Testy obejmują granice wymiarów, zaokrąglanie, zapis ustawień i odczyt formatów v1–v3. W przeglądarce sprawdź też przebieg dodania, edycji i usunięcia ryby, limit, potwierdzenie zmiany zawodnika oraz zapis ustawień po przeładowaniu. Sprawdź układ przy szerokości telefonu i komputera.
+Uruchom `node --test` w katalogu projektu, korzystając z Node.js 18 lub nowszego. Testy obejmują granice wymiarów, zaokrąglanie, formaty ustawień v1–v3 oraz zapis sesji, odczyt i błędy pamięci przeglądarki. W przeglądarce sprawdź odtwarzanie listy po dodaniu, edycji i usunięciu ryby, potwierdzenie zmiany zawodnika oraz zachowanie ustawień po przeładowaniu. Sprawdź układ przy szerokości telefonu i komputera.
 
 ## Punktacja
 
@@ -46,9 +48,10 @@ Przypadki kontrolne dla domyślnych reguł. Okoń 19,9 cm jest poniżej minimum,
 
 ## Wymagania dla kolejnych etapów
 
-- **Autozapis.** Każde zatwierdzone dodanie, edycja lub usunięcie ryby oraz zmiany rankingu muszą zapisywać się automatycznie. Odtwórz ostatni zapisany stan po przeładowaniu strony lub ponownym uruchomieniu urządzenia. Dodanie wyniku do rankingu i wyczyszczenie kalkulatora mają stanowić jedną operację zapisu. Potwierdzaj porzucenie bieżącego wyniku i czyszczenie całego rankingu.
+- **Autozapis rankingu.** W etapie 0.4 zapisuj automatycznie zatwierdzone zmiany rankingu. Dodanie wyniku do rankingu i wyczyszczenie kalkulatora mają stanowić jedną operację zapisu. Potwierdzaj czyszczenie całego rankingu.
 - **Szybki ranking.** Z kalkulatora można dopisać wynik pod imieniem i nazwiskiem lub nazwą teamu, również gdy uczestnik nie złowił ryb. Ranking działa bez wcześniejszego zakładania zawodów, listy startowej i cyklu. Powinien umożliwiać korekty, usuwanie wpisów, pokazanie BIG FISH całego rankingu, eksport PDF i Excel oraz późniejszy zapis jako zawody. Przynależność do cyklu jest opcjonalna.
-- **Uczestnicy i historia.** Zawodnik i team podlegają tym samym regułom klasyfikacji. W docelowej bazie oba typy uczestników mają własny stabilny UUID. Team może mieć zapisany skład. Zapisane zawody powinny przechowywać użyty regulamin, aby zmiana bieżących ustawień nie przeliczała historii.
+- **Zmiana punktacji.** Zapisanie ustawień przelicza bieżącą listę ryb i wszystkie wyniki w aktywnym szybkim rankingu, w tym kolejność i remisy. Przy archiwizacji utrwal wyniki i kopię zastosowanych reguł punktacji. Widoki i eksporty historyczne korzystają z tych danych, również po kolejnych zmianach bieżących ustawień.
+- **Uczestnicy i historia.** Zawodnik i team podlegają tym samym regułom klasyfikacji. W docelowej bazie oba typy uczestników mają własny stabilny UUID. Team może mieć zapisany skład. Zarchiwizowane zawody przechowują własny regulamin i wyniki.
 - **LIVE.** Sędzia publikuje wyniki także z szybkiego rankingu. Publiczny link umożliwia podgląd bez logowania. Po zatwierdzeniu kolejnego wyniku widzowie widzą aktualną tabelę i postęp liczenia. Lokalna praca sędziego działa mimo utraty połączenia, a publikacja synchronizuje się po jego odzyskaniu.
 
 ### Reguły klasyfikacji
@@ -66,7 +69,7 @@ Numery oznaczają etapy planu z rozmowy „Kalkulator punktów wędkarskich”.
 | --- | --- | --- |
 | **0.1** | Kalkulator i ustawienia punktacji | Zaimplementowane |
 | **0.2** | Dokumentacja, wydzielenie CSS, punktacji i obsługi ustawień, JSDoc, testy logiki i regresja GUI | Zaimplementowane i zweryfikowane |
-| **0.3** | Lokalny autozapis kalkulatora i odtwarzanie sesji | Plan |
+| **0.3** | Lokalny autozapis kalkulatora i odtwarzanie sesji | Zaimplementowane |
 | **0.4** | Szybki ranking, edycja wyników, klasyfikacja i trwały zapis w IndexedDB | Plan |
 | **0.5** | Eksport do PDF i Excel (`.xlsx`), klasyfikacja i szczegóły połowów | Plan |
 | **0.6** | Instalowalna PWA, uruchamianie offline, testy telefonu i tabletu | Plan |
@@ -79,5 +82,5 @@ Numery oznaczają etapy planu z rozmowy „Kalkulator punktów wędkarskich”.
 
 - Rozwijaj wersję webową w HTML, CSS i JavaScript, z GitHub Pages jako hostingiem frontendu. Wydzielaj punktację i klasyfikację stopniowo, tak by można je było uruchamiać niezależnie od DOM i zapisu danych. Zachowuj polskie etykiety, angielskie identyfikatory w kodzie i milimetry w modelu.
 - Zachowuj zgodność z zapisanymi ustawieniami podczas zmian schematu. Zmiany punktacji i zapisu weryfikuj istniejącymi testami z `node:test` i dodawaj przypadki dla nowych reguł.
-- `localStorage` pozostaje punktem wyjścia dla ustawień. IndexedDB jest przewidziane dla rankingu i historii. Backend rozważ przy LIVE i synchronizacji między urządzeniami. Dostawca backendu pozostaje otwarty.
+- `localStorage` przechowuje ustawienia i bieżącą sesję. IndexedDB jest przewidziane dla rankingu i historii. Backend rozważ przy LIVE i synchronizacji między urządzeniami. Dostawca backendu pozostaje otwarty.
 - Przeglądy architektury są planowane po etapach 0.4, 0.7 i 0.9. Potrzebę zmiany frameworka lub wprowadzenia TypeScriptu oceń wtedy według złożoności kodu. Do decyzji o aplikacji natywnej na iOS i Androida wróć po sprawdzeniu wersji webowej w terenie.

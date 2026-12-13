@@ -2,15 +2,9 @@
 
 const {defaults, measurement, qualifies, score} = scoring;
 const settings = settingsStorage.load();
-
-/**
- * @typedef {object} Catch
- * @property {string} species
- * @property {number} length Measured length in integer millimetres.
- */
-
-/** @type {Catch[]} */
-const catches = [];
+const speciesNames = Object.keys(defaults).sort((a,b) => a.localeCompare(b,'pl'));
+const session = openCalculatorSession(speciesNames);
+const {catches} = session;
 let input = '';
 /** @type {number | null} Index of the catch being edited. */
 let editing = null;
@@ -28,7 +22,6 @@ function button(label, action, attrs = {}) {
   return item;
 }
 
-const speciesNames = Object.keys(defaults).sort((a,b) => a.localeCompare(b,'pl'));
 for (const name of speciesNames) species.add(new Option(name,name));
 species.value = 'Okoń';
 for (const name of ['Okoń','Szczupak','Sandacz','Pstrąg potokowy','Kleń','Boleń']) {
@@ -51,6 +44,21 @@ for (const key of ['7','8','9','4','5','6','1','2','3',',','0','⌫']) {
 function notice(message = '') {
   el('notice').textContent = message;
   el('notice').hidden = !message;
+}
+function showSessionStatus(message = '') {
+  const status = el('sessionStatus');
+  status.textContent = message;
+  status.hidden = !message;
+}
+function saveCatches() {
+  const result = session.save();
+  if (result === 'changed') {
+    showSessionStatus('Zapis zmienił się w innej karcie. Zmiany w tej karcie są tylko tymczasowe.');
+  } else if (result === 'unavailable') {
+    showSessionStatus('Nie udało się zapisać wyniku. Następna zmiana ponowi próbę zapisu.');
+  } else {
+    showSessionStatus();
+  }
 }
 function renderEntry() {
   const {rules, limit} = settings;
@@ -126,6 +134,7 @@ function renderResults() {
       el('confirmDeleteFish').onclick = () => {
         dialog.close();
         catches.splice(index,1);
+        saveCatches();
         if (editing === index) resetEntry();
         else if (editing !== null && editing > index) editing--;
         render();
@@ -151,11 +160,13 @@ el('add').onclick = () => {
   const fish = {species:species.value,length:measurement(input)};
   if (editing === null) catches.push(fish);
   else catches[editing] = fish;
+  saveCatches();
   resetEntry();
   renderResults();
 };
 function startNextCompetitor() {
   catches.length = 0;
+  saveCatches();
   species.value = 'Okoń';
   resetEntry();
   renderResults();
@@ -181,4 +192,5 @@ document.addEventListener('keydown', event => {
 });
 
 bindSettingsDialog({settings, speciesNames, selectedSpecies: () => species.value, onChange: render});
+if (!session.restored) showSessionStatus('Nie udało się odtworzyć zapisanego wyniku.');
 render();
