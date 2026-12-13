@@ -57,12 +57,17 @@ const rankingLogic = (({qualifies, score}) => {
     state.catches = [];
   }
 
+  /** Recalculates a correction using the archived rules and keeps the event identity. */
+  function correctArchive(archive, entries, now = new Date()) {
+    return {...archive, correctedAt: now.toISOString(), rows: classify(entries, archive.rules)};
+  }
+
   function rulesChanged(previous, next) {
     return Object.entries(previous).some(([species, rule]) =>
       ['minimum', 'base', 'basePoints', 'increment'].some(key => rule[key] !== next[species][key]));
   }
 
-  return {classify, addResult, finish, rulesChanged};
+  return {classify, addResult, finish, correctArchive, rulesChanged};
 })(typeof module !== 'undefined' && module.exports ? require('./scoring.js') : scoring);
 
 if (typeof module !== 'undefined' && module.exports) module.exports = rankingLogic;

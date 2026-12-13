@@ -9,7 +9,13 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
   const nameDialog = el('rankingNameDialog');
   const confirmDialog = el('rankingConfirmDialog');
   const editDialog = el('resultEditDialog');
+  const archiveDialog = el('archiveDialog');
+  const transfer = bindArchiveTransfer({read, change});
   const rankDate = new Intl.DateTimeFormat('pl-PL', {dateStyle: 'medium', timeStyle: 'short'});
+  let archiveId;
+  let correction;
+  let pngFiles = [];
+  let imageRequest = 0;
 
   function message(id, text = '') {
     const status = el(id);
@@ -90,10 +96,9 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
     done: () => onTransfer(),
   });
 
-  function editResult(row) {
+  function editResult(row, {rules, limit}, save, allowUnqualified = false) {
     const list = el('resultCatches');
     const append = el('appendResultFish');
-    const {rules, limit} = read().settings;
     const fields = new Map();
     list.replaceChildren();
     el('resultName').value = row.name;
@@ -133,17 +138,14 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
       const catches = Array.from(fields.values(), ({species, length, original}) => {
         const fish = {species: species.value, length: scoring.measurement(length.value.replace('.', ','))};
         const unchanged = original?.species === fish.species && original.length === fish.length;
-        if (!unchanged && !scoring.qualifies(fish.length, rules[fish.species])) {
+        if (!fish.length || (!allowUnqualified && !unchanged && !scoring.qualifies(fish.length, rules[fish.species]))) {
           length.focus();
           if (!fish.length) throw new Error('Długość ryby musi być większa od zera.');
           throw new Error(fish.species + ': podaj długość co najmniej ' + cm(rules[fish.species].minimum) + '.');
         }
         return fish;
       });
-      await change(state => {
-        const entry = state.active.entries.find(entry => entry.id === row.id);
-        Object.assign(entry, {name, catches});
-      });
+      await save({name, catches});
       editDialog.close();
     });
     editDialog.showModal();
@@ -170,8 +172,9 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
     return details;
   }
 
-  function showStandings(container, rows, editable) {
+  function showStandings(container, rows, actions = {}, bestContainer = container) {
     container.replaceChildren();
+    if (bestContainer !== container) bestContainer.replaceChildren();
     if (!rows.length) return;
     const bestLength = rows.reduce((longest, row) => Math.max(longest, row.longest?.length ?? 0), 0);
     if (bestLength) {
@@ -179,7 +182,7 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
       const summary = document.createElement('p');
       summary.className = 'ranking-best';
       summary.textContent = 'BIG FISH · ' + cm(bestLength) + ' · ' + names.join(', ');
-      container.append(summary);
+      bestContainer.append(summary);
     }
     const wrapper = document.createElement('div');
     wrapper.className = 'standings-scroll';
@@ -197,23 +200,16 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
       tr.insertCell().textContent = row.longest ? row.place + '.' : 'NK (' + row.place + ')';
       const nameCell = tr.insertCell();
       nameCell.textContent = row.name;
-      if (editable) {
+      if (actions.edit) {
         const controls = document.createElement('div');
         controls.className = 'ranking-controls';
-        controls.append(button('Edytuj', () => editResult(row), {'aria-label': 'Edytuj wynik: ' + row.name}));
-        controls.append(button('Usuń', () => confirmAction({
-          title: 'Usunąć wynik zawodnika?',
-          text: read().active.entries.length === 1
-            ? row.name + '. Usunięcie ostatniego wyniku usunie też bieżący ranking.'
-            : row.name,
-          submitLabel: 'Usuń wynik',
-          apply: state => {
-            state.active.entries = state.active.entries.filter(entry => entry.id !== row.id);
-            if (!state.active.entries.length) state.active = null;
-          },
-        }), {'aria-label': 'Usuń wynik: ' + row.name}));
+        controls.append(button('Edytuj', () => actions.edit(row), {'aria-label': 'Edytuj wynik: ' + row.name}));
+        if (actions.remove) {
+          controls.append(button('Usuń', () => actions.remove(row), {'aria-label': 'Usuń wynik: ' + row.name}));
+        }
         nameCell.append(controls);
-      } else if (row.catches.length) {
+      }
+      if (!actions.remove && row.catches.length) {
         nameCell.append(fishDetails(row));
       }
       tr.insertCell().textContent = pts(row.total);
@@ -223,27 +219,184 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
     container.append(wrapper);
   }
 
+  const activeActions = {
+    edit(row) {
+      editResult(row, read().settings, result => change(state => {
+        const entry = state.active.entries.find(entry => entry.id === row.id);
+        Object.assign(entry, result);
+      }));
+    },
+    remove(row) {
+      confirmAction({
+        title: 'Usunąć wynik zawodnika?',
+        text: read().active.entries.length === 1
+          ? row.name + '. Usunięcie ostatniego wyniku usunie też bieżący ranking.'
+          : row.name,
+        submitLabel: 'Usuń wynik',
+        apply: state => {
+          state.active.entries = state.active.entries.filter(entry => entry.id !== row.id);
+          if (!state.active.entries.length) state.active = null;
+        },
+      });
+    },
+  };
+
+  function currentArchive() {
+    return read().archives.find(archive => archive.id === archiveId);
+  }
+
+  function renderArchive() {
+    const archive = currentArchive();
+    el('archiveTitle').textContent = archive.name;
+    el('archiveDate').textContent = rankDate.format(new Date(archive.finishedAt))
+      + (archive.correctedAt ? ' · Korekta: ' + rankDate.format(new Date(archive.correctedAt)) : '');
+    el('reportActions').hidden = !!correction;
+    el('startCorrection').hidden = !!correction;
+    el('cancelCorrection').hidden = !correction;
+    el('saveCorrection').hidden = !correction;
+    const actions = correction ? {
+      edit(row) {
+        editResult(row, archive, result => {
+          const entry = correction.find(entry => entry.id === row.id);
+          Object.assign(entry, result);
+          renderArchive();
+        }, true);
+      },
+    } : undefined;
+    const rows = correction ? rankingLogic.classify(correction, archive.rules) : archive.rows;
+    showStandings(el('archiveStandings'), rows, actions, el('archiveBest'));
+  }
+
+  async function preparePng() {
+    const request = ++imageRequest;
+    const pngButton = el('archivePng');
+    pngFiles = [];
+    pngButton.disabled = true;
+    try {
+      const files = await rankingExport.pngPages(currentArchive());
+      if (imageRequest !== request) return;
+      pngFiles = files;
+      pngButton.disabled = false;
+      const label = canSharePng() ? 'Udostępnij PNG' : 'Pobierz PNG';
+      pngButton.title = label;
+      pngButton.setAttribute('aria-label', label);
+    } catch (error) {
+      if (imageRequest === request) message('archiveReportStatus', error.message);
+    }
+  }
+
+  function canSharePng() {
+    return typeof navigator.share === 'function' && navigator.canShare?.({files: pngFiles});
+  }
+
+  function downloadPng() {
+    if (pngFiles.length === 1) {
+      rankingExport.download(pngFiles[0], pngFiles[0].name);
+      return;
+    }
+    const pages = el('pngPages');
+    pages.replaceChildren();
+    pngFiles.forEach((file, index) => {
+      pages.append(button('Strona ' + (index + 1), () => rankingExport.download(file, file.name)));
+    });
+    el('pngPagesDialog').showModal();
+  }
+
+  function reportAction(id, action) {
+    el(id).onclick = async () => {
+      const control = el(id);
+      control.disabled = true;
+      message('archiveReportStatus');
+      try {
+        await action();
+      } catch (error) {
+        message('archiveReportStatus', error.message);
+      } finally {
+        control.disabled = false;
+      }
+    };
+  }
+
+  reportAction('archivePng', async () => {
+    if (canSharePng()) {
+      try {
+        await navigator.share({files: pngFiles, title: currentArchive().name});
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    downloadPng();
+  });
+  reportAction('archivePdf', () => rankingExport.pdf(currentArchive()));
+  reportAction('archiveExcel', () => rankingExport.excel(currentArchive()));
+
+  el('startCorrection').onclick = () => {
+    correction = structuredClone(currentArchive().rows);
+    renderArchive();
+  };
+  el('cancelCorrection').onclick = () => {
+    correction = undefined;
+    renderArchive();
+  };
+  el('saveCorrection').onclick = () => confirmAction({
+    title: 'Zapisać korektę wyników?',
+    text: 'Klasyfikacja zostanie przeliczona według reguł zapisanych z zawodami.',
+    submitLabel: 'Zapisz korektę',
+    apply: state => {
+      const index = state.archives.findIndex(archive => archive.id === archiveId);
+      state.archives[index] = rankingLogic.correctArchive(state.archives[index], correction);
+    },
+    done: () => {
+      correction = undefined;
+      renderArchive();
+      void preparePng();
+      message('archiveReportStatus', 'Zapisano korektę.');
+    },
+  });
+  archiveDialog.addEventListener('close', () => {
+    if (archiveDialog.open) return;
+    imageRequest++;
+    archiveId = undefined;
+    correction = undefined;
+    pngFiles = [];
+  });
+
   function render() {
     const {active, archives, settings} = read();
     el('currentRankingTitle').textContent = active?.name ?? 'Bieżący ranking';
     el('rankingControls').hidden = !active;
     el('rankingEmpty').hidden = !!active;
-    showStandings(el('activeStandings'), active ? rankingLogic.classify(active.entries, settings.rules) : [], true);
+    showStandings(el('activeStandings'), active ? rankingLogic.classify(active.entries, settings.rules) : [], activeActions);
+    transfer.render();
     el('noArchives').hidden = archives.length > 0;
     el('archives').replaceChildren();
     for (const archive of archives) {
       const item = document.createElement('li');
       const open = button(archive.name, () => {
-        el('archiveTitle').textContent = archive.name;
-        el('archiveDate').textContent = rankDate.format(new Date(archive.finishedAt));
-        showStandings(el('archiveStandings'), archive.rows, false);
-        el('archiveDialog').showModal();
+        archiveId = archive.id;
+        correction = undefined;
+        message('archiveReportStatus');
+        renderArchive();
+        archiveDialog.showModal();
+        void preparePng();
       });
       const details = document.createElement('small');
       const fishCount = archive.rows.reduce((total, row) => total + row.catches.length, 0);
       details.textContent = rankDate.format(new Date(archive.finishedAt))
         + ' · Uczestnicy: ' + archive.rows.length + ' · Ryby łącznie: ' + fishCount;
-      item.append(open, details);
+      const entry = document.createElement('div');
+      entry.className = 'archive-entry';
+      entry.append(open, details);
+      const remove = button('×', () => confirmAction({
+        title: 'Usunąć zakończony ranking?',
+        text: 'Ranking „' + archive.name + '” zostanie usunięty. Nie będzie można go przywrócić, jeśli nie wyeksportowałeś archiwum.',
+        submitLabel: 'Usuń ranking',
+        apply: state => {
+          state.archives = state.archives.filter(saved => saved.id !== archive.id);
+        },
+      }), {class: 'archive-remove', title: 'Usuń ranking', 'aria-label': 'Usuń ranking: ' + archive.name});
+      item.append(entry, remove);
       el('archives').append(item);
     }
   }

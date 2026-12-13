@@ -396,11 +396,19 @@ form {
 }
 
 .archives li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.archive-entry {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 6px 12px;
-  padding-top: 12px;
+  overflow-wrap: anywhere;
 }
 
 .archives button {
@@ -409,8 +417,49 @@ form {
   overflow-wrap: anywhere;
 }
 
+.archives .archive-remove {
+  min-width: 44px;
+  text-align: center;
+}
+
 .archive-dialog {
   width: min(760px, calc(100% - 24px));
+}
+
+.archive-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'heading toolbar' 'heading correction';
+  align-items: start;
+  gap: 8px 16px;
+}
+
+.archive-heading {
+  grid-area: heading;
+}
+
+.archive-heading .archive-meta,
+.archive-heading .ranking-best {
+  margin-block: 4px 0;
+}
+
+.archive-toolbar {
+  grid-area: toolbar;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.archive-toolbar .ranking-controls {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.archive-correction {
+  grid-area: correction;
+  justify-self: end;
+  justify-content: flex-end;
 }
 
 .result-fish {
@@ -421,8 +470,49 @@ form {
   margin-block: 8px;
 }
 
-#rankingStatus, #rankingNameError, #rankingConfirmError, #resultEditError {
+#rankingStatus, #rankingNameError, #rankingConfirmError, #resultEditError,
+#archiveExportError, #archiveImportError, #archiveReportStatus {
   color: #925016;
+}
+
+#archiveTransferStatus, #archiveReportStatus {
+  margin-block: 10px;
+}
+
+.archive-options {
+  display: grid;
+  gap: 8px;
+}
+
+.archive-conflict {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.archive-conflict details {
+  color: var(--muted);
+  font-size: .875rem;
+  margin: 6px 0 0 28px;
+  overflow-wrap: anywhere;
+}
+
+#archiveImportAdditions {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+#archiveImportAdditions:empty, .archive-options:empty {
+  display: none;
+}
+
+#pngPages {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.archive-dialog .standings-scroll {
+  margin-top: 12px;
 }
 
 .fish-number {
@@ -483,4 +573,22 @@ form {
   }
   .archive-dialog .standings-scroll th:first-child { width: 3.6rem; }
   .archive-dialog .standings-scroll th:last-child { width: 5.2rem; }
+}
+
+@media (max-width: 600px) {
+  .archive-header {
+    grid-template-areas: 'toolbar toolbar' 'heading correction';
+    column-gap: 8px;
+  }
+
+  .archive-correction {
+    max-width: 10rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .archive-toolbar button {
+    font-size: .875rem;
+    padding-inline: 8px;
+  }
 }

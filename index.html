@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalkulator spinningowy</title>
-<link rel="stylesheet" href="css/style.css?v=0.4">
+<link rel="stylesheet" href="css/style.css?v=0.5">
 <header>
 <div class="bar">
 <h1>Kalkulator spinningowy</h1>
@@ -52,7 +52,13 @@
 <div id="activeStandings"></div>
 </section>
 <section aria-labelledby="archivedRankingsTitle">
-<h2 id="archivedRankingsTitle">Zakończone rankingi</h2>
+<div class="row"><h2 id="archivedRankingsTitle">Zakończone rankingi</h2>
+<div class="ranking-controls">
+<button id="exportArchive">Eksportuj archiwum</button>
+<button id="importArchive">Importuj archiwum</button>
+<input id="archiveFileInput" type="file" accept=".json,application/json" hidden>
+</div></div>
+<p id="archiveTransferStatus" role="status" hidden></p>
 <p class="empty" id="noArchives">Zakończone rankingi pojawią się tutaj.</p>
 <ul class="archives" id="archives"></ul>
 </section>
@@ -60,7 +66,7 @@
 <footer class="site-footer">
 © Szymon Rąpała<br>
 <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a><br>
-ver. 0.4
+ver. 0.5
 </footer>
 <dialog id="rulesDialog" aria-labelledby="rulesTitle">
 <form id="rulesForm">
@@ -123,15 +129,63 @@ ver. 0.4
 </form>
 </dialog>
 <dialog class="archive-dialog" id="archiveDialog" aria-labelledby="archiveTitle">
-<div class="row"><h2 id="archiveTitle"></h2><form method="dialog"><button autofocus>Zamknij</button></form></div>
+<div class="archive-header">
+<div class="archive-heading">
+<h2 id="archiveTitle"></h2>
 <p class="archive-meta" id="archiveDate"></p>
+<div id="archiveBest"></div>
+</div>
+<div class="archive-toolbar">
+<div class="ranking-controls" id="reportActions" role="group" aria-label="Eksport rankingu">
+<button id="archivePng" aria-label="Udostępnij lub pobierz PNG">PNG</button>
+<button id="archivePdf" aria-label="Pobierz PDF">PDF</button>
+<button id="archiveExcel" aria-label="Pobierz plik Excel">EXCEL</button>
+</div>
+<form method="dialog"><button autofocus>Zamknij</button></form>
+</div>
+<div class="ranking-controls archive-correction">
+<button id="startCorrection">Koryguj wyniki</button>
+<button id="cancelCorrection" hidden>Anuluj korektę</button>
+<button id="saveCorrection" class="primary" hidden>Zapisz korektę</button>
+</div>
+</div>
+<p id="archiveReportStatus" role="status" hidden></p>
 <div id="archiveStandings"></div>
 </dialog>
-<script src="js/scoring.js?v=0.4"></script>
-<script src="js/settings.js?v=0.4"></script>
-<script src="js/session.js?v=0.4"></script>
-<script src="js/workspace.js?v=0.4"></script>
-<script src="js/ranking.js?v=0.4"></script>
-<script src="js/ranking-view.js?v=0.4"></script>
-<script src="js/app.js?v=0.4"></script>
+<dialog id="archiveExportDialog" aria-labelledby="archiveExportTitle">
+<form id="archiveExportForm">
+<h2 id="archiveExportTitle">Eksportuj archiwum</h2>
+<label class="check"><input type="checkbox" id="selectAllArchives">Wszystkie rankingi</label>
+<div class="archive-options" id="archiveExportItems"></div>
+<p id="archiveExportError" role="status" hidden></p>
+<div class="row"><button id="cancelArchiveExport" type="button">Anuluj</button><button id="submitArchiveExport" class="primary">Pobierz JSON</button></div>
+</form>
+</dialog>
+<dialog id="archiveImportDialog" aria-labelledby="archiveImportTitle">
+<form id="archiveImportForm">
+<h2 id="archiveImportTitle">Importuj archiwum</h2>
+<p id="archiveImportSummary"></p>
+<ul id="archiveImportAdditions"></ul>
+<div class="archive-options" id="archiveImportConflicts"></div>
+<p id="archiveImportError" role="status" hidden></p>
+<div class="row"><button id="cancelArchiveImport" type="button" autofocus>Anuluj</button><button id="submitArchiveImport" class="primary">Importuj</button></div>
+</form>
+</dialog>
+<dialog id="pngPagesDialog" aria-labelledby="pngPagesTitle">
+<div class="row"><h2 id="pngPagesTitle">Pobierz strony PNG</h2><form method="dialog"><button autofocus>Zamknij</button></form></div>
+<div class="archive-options" id="pngPages"></div>
+</dialog>
+<script src="vendor/pdfmake/pdfmake.min.js?v=0.5"></script>
+<script src="vendor/pdfmake/vfs_fonts.js?v=0.5"></script>
+<script src="vendor/exceljs/exceljs.min.js?v=0.5"></script>
+<script src="js/scoring.js?v=0.5"></script>
+<script src="js/settings.js?v=0.5"></script>
+<script src="js/session.js?v=0.5"></script>
+<script src="js/workspace.js?v=0.5"></script>
+<script src="js/ranking.js?v=0.5"></script>
+<script src="js/archive.js?v=0.5"></script>
+<script src="js/ranking-export.js?v=0.5"></script>
+<script src="js/archive-view.js?v=0.5"></script>
+<script src="js/ranking-view.js?v=0.5"></script>
+<script src="js/app.js?v=0.5"></script>
 </html>
