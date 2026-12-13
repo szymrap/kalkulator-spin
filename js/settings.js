@@ -88,12 +88,13 @@ const settingsStorage = (({defaults}) => {
 /**
  * Binds the settings dialog to the calculator's shared settings.
  * @param {object} options
- * @param {CalculatorSettings} options.settings
+ * @param {() => CalculatorSettings} options.getSettings
  * @param {string[]} options.speciesNames
  * @param {() => string} options.selectedSpecies
- * @param {() => void} options.onChange Refreshes the calculator after applying settings.
+ * @param {(next: CalculatorSettings) => boolean} options.needsRankingWarning
+ * @param {(next: CalculatorSettings) => Promise<void>} options.onSave
  */
-function bindSettingsDialog({settings, speciesNames, selectedSpecies, onChange}) {
+function bindSettingsDialog({getSettings, speciesNames, selectedSpecies, needsRankingWarning, onSave}) {
   const el = id => document.getElementById(id);
   const dialog = el('rulesDialog');
   const ruleSpecies = el('ruleSpecies');
@@ -105,11 +106,13 @@ function bindSettingsDialog({settings, speciesNames, selectedSpecies, onChange})
   const catchLimit = el('catchLimit');
   const status = el('settingsStatus');
   const number = new Intl.NumberFormat('pl-PL');
+  const warning = el('scoringWarningDialog');
+  let saving = false;
 
   for (const name of speciesNames) ruleSpecies.add(new Option(name, name));
 
   function loadRule() {
-    const rule = settings.rules[ruleSpecies.value];
+    const rule = getSettings().rules[ruleSpecies.value];
     minimum.value = (rule.minimum / 10).toFixed(1).replace('.', ',');
     base.value = (rule.base / 10).toFixed(1).replace('.', ',');
     basePoints.value = rule.basePoints;
@@ -117,15 +120,37 @@ function bindSettingsDialog({settings, speciesNames, selectedSpecies, onChange})
     status.textContent = '';
   }
 
-  function persist(success) {
-    status.textContent = settingsStorage.save(settings) ? success : 'Zapisano na czas tej sesji.';
-    onChange();
+  async function persist(next, success, restore = false) {
+    if (saving) return;
+    saving = true;
+    try {
+      if (needsRankingWarning(next)) {
+        const approved = await new Promise(resolve => {
+          warning.returnValue = '';
+          warning.addEventListener('close', () => resolve(warning.returnValue === 'apply'), {once: true});
+          warning.showModal();
+        });
+        if (!approved) return;
+      } else if (restore && !confirm('Przywrócić domyślne reguły dla wszystkich gatunków i domyślny limit zgłoszeń?')) {
+        return;
+      }
+      await onSave(next);
+      if (restore) {
+        loadRule();
+        catchLimit.value = next.limit;
+      }
+      status.textContent = success;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      saving = false;
+    }
   }
 
   el('settings').onclick = () => {
     ruleSpecies.value = selectedSpecies();
     loadRule();
-    catchLimit.value = settings.limit;
+    catchLimit.value = getSettings().limit;
     dialog.showModal();
   };
   el('closeRules').onclick = () => dialog.close();
@@ -138,21 +163,17 @@ function bindSettingsDialog({settings, speciesNames, selectedSpecies, onChange})
       catchLimit.focus();
       return;
     }
-    settings.rules[ruleSpecies.value] = {
+    const nextRule = {
       minimum: scoring.measurement(minimum.value.replace('.', ',')),
       base: scoring.measurement(base.value.replace('.', ',')),
       basePoints: basePoints.valueAsNumber,
       increment: increment.valueAsNumber,
     };
-    settings.limit = nextLimit;
-    persist('Zapisano ustawienia. Limit zgłoszeń: ' + number.format(settings.limit) + '.');
+    const rules = {...getSettings().rules, [ruleSpecies.value]: nextRule};
+    void persist({rules, limit: nextLimit}, 'Zapisano ustawienia. Limit zgłoszeń: ' + number.format(nextLimit) + '.');
   };
   el('restore').onclick = () => {
-    if (!confirm('Przywrócić domyślne reguły dla wszystkich gatunków i domyślny limit zgłoszeń?')) return;
-    Object.assign(settings, settingsStorage.createDefaults());
-    loadRule();
-    catchLimit.value = settings.limit;
-    persist('Przywrócono domyślne ustawienia.');
+    void persist(settingsStorage.createDefaults(), 'Przywrócono domyślne ustawienia.', true);
   };
 }
 

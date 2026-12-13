@@ -3,14 +3,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalkulator spinningowy</title>
-<link rel="stylesheet" href="css/style.css?v=0.3.1">
+<link rel="stylesheet" href="css/style.css?v=0.4">
 <header>
 <div class="bar">
 <h1>Kalkulator spinningowy</h1>
-<button class="ghost" id="settings">Ustawienia</button>
+<button class="ghost" id="settings" disabled>Ustawienia</button>
 </div>
+<nav class="screen-nav" aria-label="Widok aplikacji">
+<button id="calculatorTab" aria-controls="calculatorScreen" aria-pressed="true" disabled>Kalkulator</button>
+<button id="rankingTab" aria-controls="rankingScreen" aria-pressed="false" disabled>Ranking</button>
+</nav>
 </header>
-<main>
+<main id="calculatorScreen" inert>
 <section aria-label="Wprowadzanie ryby">
 <div class="row" id="editHeading" hidden><h2>Edytuj rybę</h2><button id="cancel">Anuluj edycję</button></div>
 <div class="chips" id="shortcuts" aria-label="Najczęściej wybierane gatunki"></div>
@@ -27,17 +31,36 @@
 <section aria-labelledby="resultsTitle">
 <div class="row"><h2 id="resultsTitle">Wynik zawodnika</h2><button id="next">Następny zawodnik</button></div>
 <div class="summary"><div><small>Suma punktów</small><strong id="total" aria-live="polite">0 pkt</strong></div><div><small>Najdłuższa ryba</small><strong id="longest">—</strong><small id="longestSpecies"></small></div></div>
+<button class="primary" id="addToRanking">Dodaj do rankingu</button>
 <p id="sessionStatus" role="status" hidden></p>
+<p id="rankingTransferStatus" role="status" hidden></p>
 <div class="row"><h2>Ryby</h2><small id="count">0 / 15</small></div>
 <p class="empty" id="empty">Dodane ryby pojawią się tutaj.</p>
 <small id="fishNumberHeading" aria-hidden="true" hidden>Lp.</small>
 <ol class="list" id="fishList" role="list"></ol>
 </section>
 </main>
+<main id="rankingScreen" class="ranking-screen" hidden>
+<section aria-labelledby="currentRankingTitle">
+<div class="row"><h2 id="currentRankingTitle">Bieżący ranking</h2>
+<div class="ranking-controls" id="rankingControls" hidden>
+<button id="renameRanking">Zmień nazwę</button>
+<button class="primary" id="finishRanking">Zakończ ranking</button>
+</div></div>
+<p id="rankingStatus" role="status" hidden></p>
+<p class="empty" id="rankingEmpty">Dodaj pierwszy wynik z kalkulatora, aby rozpocząć ranking.</p>
+<div id="activeStandings"></div>
+</section>
+<section aria-labelledby="archivedRankingsTitle">
+<h2 id="archivedRankingsTitle">Zakończone rankingi</h2>
+<p class="empty" id="noArchives">Zakończone rankingi pojawią się tutaj.</p>
+<ul class="archives" id="archives"></ul>
+</section>
+</main>
 <footer class="site-footer">
 © Szymon Rąpała<br>
 <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a><br>
-ver. 0.3.1
+ver. 0.4
 </footer>
 <dialog id="rulesDialog" aria-labelledby="rulesTitle">
 <form id="rulesForm">
@@ -66,8 +89,49 @@ ver. 0.3.1
 <div class="row"><button type="submit" autofocus>Nie</button><button class="primary" id="confirmNextCompetitor" type="button">Tak</button></div>
 </form>
 </dialog>
-<script src="js/scoring.js?v=0.3.1"></script>
-<script src="js/settings.js?v=0.3.1"></script>
-<script src="js/session.js?v=0.3.1"></script>
-<script src="js/app.js?v=0.3.1"></script>
+<dialog id="scoringWarningDialog" aria-labelledby="scoringWarningTitle">
+<form method="dialog">
+<h2 id="scoringWarningTitle">Przeliczyć bieżący ranking?</h2>
+<p>Zmiana punktacji przeliczy wyniki wszystkich zawodników w aktywnym rankingu i może zmienić ich miejsca.</p>
+<div class="row"><button value="cancel" autofocus>Anuluj</button><button class="primary" value="apply">Zapisz i przelicz</button></div>
+</form>
+</dialog>
+<dialog id="rankingNameDialog" aria-labelledby="rankingNameTitle">
+<form id="rankingNameForm">
+<h2 id="rankingNameTitle"></h2>
+<label><span id="rankingNameLabel"></span><input type="text" id="rankingName" maxlength="100" required autofocus></label>
+<p id="rankingNameError" role="status" hidden></p>
+<div class="row"><button id="cancelRankingName" type="button">Anuluj</button><button class="primary" id="submitRankingName"></button></div>
+</form>
+</dialog>
+<dialog id="rankingConfirmDialog" aria-labelledby="rankingConfirmTitle">
+<form id="rankingConfirmForm">
+<h2 id="rankingConfirmTitle"></h2>
+<p id="rankingConfirmText" hidden></p>
+<p id="rankingConfirmError" role="status" hidden></p>
+<div class="row"><button id="cancelRankingConfirm" type="button" autofocus>Anuluj</button><button class="primary" id="submitRankingConfirm"></button></div>
+</form>
+</dialog>
+<dialog id="resultEditDialog" aria-labelledby="resultEditTitle">
+<form id="resultEditForm">
+<h2 id="resultEditTitle">Edytuj wynik zawodnika</h2>
+<label>Imię i nazwisko lub nazwa teamu<input type="text" id="resultName" maxlength="100" required autofocus></label>
+<div id="resultCatches"></div>
+<button id="appendResultFish" type="button">Dodaj rybę</button>
+<p id="resultEditError" role="status" hidden></p>
+<div class="row"><button type="button" id="cancelResultEdit">Anuluj</button><button class="primary" type="submit">Zapisz wynik</button></div>
+</form>
+</dialog>
+<dialog class="archive-dialog" id="archiveDialog" aria-labelledby="archiveTitle">
+<div class="row"><h2 id="archiveTitle"></h2><form method="dialog"><button autofocus>Zamknij</button></form></div>
+<p class="archive-meta" id="archiveDate"></p>
+<div id="archiveStandings"></div>
+</dialog>
+<script src="js/scoring.js?v=0.4"></script>
+<script src="js/settings.js?v=0.4"></script>
+<script src="js/session.js?v=0.4"></script>
+<script src="js/workspace.js?v=0.4"></script>
+<script src="js/ranking.js?v=0.4"></script>
+<script src="js/ranking-view.js?v=0.4"></script>
+<script src="js/app.js?v=0.4"></script>
 </html>

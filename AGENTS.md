@@ -1,17 +1,21 @@
 # Kalkulator spinningowy
 
-Projekt służy do szybkiego liczenia punktów w zawodach spinningowych na telefonie, tablecie lub komputerze. Kalkulator ma pozostać dostępny od razu po otwarciu strony, bez logowania, podawania nazwiska i zakładania zawodów. Kolejne etapy rozszerzą go o samodzielny szybki ranking oraz obsługę zawodów i cykli. Sędzia ma móc liczyć, zapisywać i eksportować wyniki bez internetu. Publikacja LIVE wymaga połączenia.
+Projekt służy do liczenia punktów i prowadzenia szybkiego rankingu w zawodach spinningowych na telefonie, tablecie lub komputerze. Kalkulator otwiera się od razu, bez logowania, podawania nazwiska i zakładania zawodów. Kolejne etapy rozszerzą go o eksport, obsługę zawodów i cykli oraz publikację LIVE. Sędzia może liczyć i zapisywać wyniki bez internetu, gdy aplikacja jest już otwarta.
 
 ## Stan repozytorium
 
 - Otwórz [`index.html`](index.html) bezpośrednio w przeglądarce. Do sprawdzenia działania przez HTTP możesz uruchomić `python3 -m http.server 8000` w katalogu projektu i wejść na `http://localhost:8000`. Aplikacja używa zwykłych skryptów i ścieżek względnych. Działa jako pliki statyczne na GitHub Pages bez kompilacji i zależności uruchomieniowych.
 - Interfejs jest po polsku i ma układ dostosowany do wąskiego ekranu. Obsługuje 16 gatunków, skróty do sześciu z nich, klawiaturę ekranową i fizyczną oraz podgląd punktacji. Lista jednego zawodnika pokazuje kolejność zgłoszeń, punkty za ryby, sumę i najdłuższą rybę. Edycja działa również po osiągnięciu limitu. Usunięcie ryby i wyczyszczenie niepustej listy przez „Następny zawodnik” wymagają potwierdzenia.
 - Domyślny limit wynosi 15 ryb. Ustawienia pozwalają zapisać osobno wymiar bazowy, minimum punktowane, punkty bazowe i punkty za cm wybranego gatunku oraz wspólny limit. Przywracanie domyślnych wartości obejmuje wszystkie gatunki i limit.
-- `localStorage` zapisuje konfigurację `{rules, limit}` pod kluczem `kalkulator-spinningowy-ustawienia-v3`. Odczyt uwzględnia wcześniejsze klucze `kalkulator-spinningowy-reguly-v2` i `kalkulator-spinningowy-reguly-v1`. Przy niedostępnym zapisie ustawienia działają podczas bieżącej sesji.
-- Bieżące ryby są zapisywane osobno pod kluczem `kalkulator-spinningowy-sesja-v1` po zatwierdzonym dodaniu, edycji, usunięciu i rozpoczęciu liczenia dla następnego zawodnika. Po ponownym otwarciu lista odtwarza kolejność i rzeczywiste długości, a aplikacja przelicza punkty według bieżących ustawień. Wpisywanie długości, wybór gatunku w formularzu i niezapisana edycja są tymczasowe. Błąd odczytu lub zapisu jest widoczny w panelu wyniku. Nieudany zapis pozostawia zmiany w pamięci karty, a następna zatwierdzona operacja ponawia zapis całej listy.
+- IndexedDB przechowuje bieżące ryby, ustawienia, aktywny ranking i zakończone rankingi w bazie `kalkulator-spinningowy`. Przy tworzeniu pierwszego zapisu wersja 0.4 importuje bieżące ryby i ustawienia z `localStorage` (sesja 0.3 oraz formaty ustawień v1–v3). Kolejne otwarcia czytają z IndexedDB. Przy niedostępnej bazie kalkulator działa w trybie awaryjnym z `localStorage`, a ranking zgłasza niedostępność.
+- Zatwierdzone dodanie, edycja i usunięcie ryby zapisują bieżącą listę z rzeczywistymi długościami i kolejnością. Wpisywanie długości, wybór gatunku i niezapisana edycja są tymczasowe. Dodanie zawodnika z kalkulatora do rankingu i wyczyszczenie listy odbywają się w jednej transakcji. Po błędzie transakcji aplikacja zachowuje ostatni zapisany stan i dane potrzebne do ponowienia próby. Numer rewizji zapobiega nadpisaniu późniejszego zapisu przez kartę otwartą przed zmianą.
+- Zakładka **Ranking** w nagłówku zawiera bieżącą tabelę i listę zakończonych rankingów, od najnowszego. Pierwszy zapis zawodnika tworzy ranking z UUID i domyślną nazwą zawierającą datę i godzinę. Nazwę można zmienić w trakcie rankingu. Edycja wyniku obejmuje nazwisko lub nazwę teamu i listę ryb. Usunięcie zawodnika wymaga potwierdzenia.
+- Kolumna „Najdłuższa ryba” pokazuje wynik każdego uczestnika. Nad tabelą „BIG FISH” podaje długość największej ryby całego rankingu oraz nazwisko zawodnika lub nazwę teamu. Przy identycznej największej długości pokazuje wszystkich remisujących uczestników. Ta sama prezentacja obowiązuje w archiwum.
 - Zmiana reguł przelicza bieżącą listę. Ryba, która spadła poniżej nowego minimum, pozostaje na liście i zajmuje miejsce w limicie, otrzymuje 0 pkt i wypada z porównania długości. Obniżenie limitu zachowuje dodane ryby i blokuje kolejne, dopóki liczba zgłoszeń nie spadnie poniżej limitu.
-- Lokalna kopia projektu działa bez sieci. Strona nie ma jeszcze Service Workera, instalacji jako PWA, rankingu ani eksportu.
-- Stopka wyświetla `ver. 0.3.1`, poprawkę wdrożeniową etapu 0.3. Adresy CSS i JavaScript w `index.html` mają parametr `v` zgodny z wydaniem. Przy zmianie wersji w stopce zaktualizuj również te adresy, aby przeglądarka pobrała pliki odpowiadające nowemu HTML.
+- Przy zmianie reguł punktacji i aktywnym rankingu z wynikami sędzia potwierdza „Zapisz i przelicz”. Anulowanie zachowuje ustawienia i wyniki. Zmiana samego limitu nie wymaga tego potwierdzenia.
+- Sędzia kończy ranking przyciskiem „Zakończ ranking” i potwierdza operację. Jeśli są jeszcze ryby w kalkulatorze, dialog uprzedza, że lista zostanie wyczyszczona. Archiwum przechowuje końcową tabelę, szczegóły połowów i kopię reguł. Lista zakończonych rankingów pokazuje liczbę uczestników i sumę wszystkich zapisanych ryb. Ponowne otwarcie strony zachowuje aktywny ranking. Po zakończeniu pierwszy kolejny wynik tworzy nowy ranking z innym UUID.
+- Lokalna kopia projektu działa bez sieci. Strona nie ma jeszcze Service Workera, instalacji jako PWA, eksportu ani publikacji LIVE.
+- Stopka wyświetla `ver. 0.4`. Adresy CSS i JavaScript w `index.html` mają parametr `v` zgodny z wydaniem. Przy zmianie wersji w stopce zaktualizuj również te adresy, aby przeglądarka pobrała pliki odpowiadające nowemu HTML.
 
 ## Struktura i weryfikacja
 
@@ -21,11 +25,14 @@ Projekt służy do szybkiego liczenia punktów w zawodach spinningowych na telef
 | [`css/style.css`](css/style.css) | Wygląd i responsywny układ |
 | [`js/scoring.js`](js/scoring.js) | Domyślne reguły, konwersja pomiaru, kwalifikacja i naliczanie punktów |
 | [`js/settings.js`](js/settings.js) | Dialog ustawień, odczyt i zapis oraz zgodność z poprzednimi formatami konfiguracji |
-| [`js/session.js`](js/session.js) | Autozapis i odtwarzanie bieżących połowów |
+| [`js/session.js`](js/session.js) | Import sesji 0.3 i zapis awaryjny kalkulatora |
+| [`js/workspace.js`](js/workspace.js) | Migracja i transakcje IndexedDB |
+| [`js/ranking.js`](js/ranking.js) | Klasyfikacja, rozpoczęcie i archiwizacja rankingu |
+| [`js/ranking-view.js`](js/ranking-view.js) | Tabela, edycja wyników, dialogi i podgląd archiwum |
 | [`js/app.js`](js/app.js) | Klawiatura, bieżące połowy, edycja i wyświetlanie wyniku |
-| [`tests/`](tests/) | Testy punktacji, ustawień i sesji w `node:test` |
+| [`tests/`](tests/) | Testy punktacji, ustawień, sesji i klasyfikacji w `node:test` |
 
-Uruchom `node --test` w katalogu projektu, korzystając z Node.js 18 lub nowszego. Testy obejmują granice wymiarów, zaokrąglanie, formaty ustawień v1–v3 oraz zapis sesji, odczyt i błędy pamięci przeglądarki. W przeglądarce sprawdź odtwarzanie listy po dodaniu, edycji i usunięciu ryby, potwierdzenie zmiany zawodnika oraz zachowanie ustawień po przeładowaniu. Sprawdź układ przy szerokości telefonu i komputera.
+Uruchom `node --test` w katalogu projektu, korzystając z Node.js 18 lub nowszego. Testy obejmują granice wymiarów, zaokrąglanie, formaty ustawień v1–v3, odtwarzanie starszej sesji, remisy, NK i zachowanie danych archiwalnych. W przeglądarce sprawdź migrację 0.3, zapis zawodnika i ponowne otwarcie aplikacji, anulowanie zmiany punktacji, zakończenie rankingu z wynikiem w kalkulatorze oraz niezmienność archiwum po zmianie punktacji. Sprawdź też układ przy szerokości telefonu i komputera.
 
 ## Punktacja
 
@@ -48,16 +55,14 @@ Przypadki kontrolne dla domyślnych reguł. Okoń 19,9 cm jest poniżej minimum,
 
 ## Wymagania dla kolejnych etapów
 
-- **Autozapis rankingu.** W etapie 0.4 zapisuj automatycznie zatwierdzone zmiany rankingu. Dodanie wyniku do rankingu i wyczyszczenie kalkulatora mają stanowić jedną operację zapisu. Potwierdzaj czyszczenie całego rankingu.
-- **Szybki ranking.** Z kalkulatora można dopisać wynik pod imieniem i nazwiskiem lub nazwą teamu, również gdy uczestnik nie złowił ryb. Ranking działa bez wcześniejszego zakładania zawodów, listy startowej i cyklu. Powinien umożliwiać korekty, usuwanie wpisów, pokazanie BIG FISH całego rankingu, eksport PDF i Excel oraz późniejszy zapis jako zawody. Przynależność do cyklu jest opcjonalna.
-- **Zmiana punktacji.** Zapisanie ustawień przelicza bieżącą listę ryb i wszystkie wyniki w aktywnym szybkim rankingu, w tym kolejność i remisy. Przy archiwizacji utrwal wyniki i kopię zastosowanych reguł punktacji. Widoki i eksporty historyczne korzystają z tych danych, również po kolejnych zmianach bieżących ustawień.
+- **Eksport i zawody.** Szybki ranking ma umożliwiać eksport PDF i Excel oraz późniejszy zapis jako zawody. Przynależność do cyklu jest opcjonalna. Eksport historyczny ma korzystać z utrwalonych wyników i kopii reguł.
 - **Uczestnicy i historia.** Zawodnik i team podlegają tym samym regułom klasyfikacji. W docelowej bazie oba typy uczestników mają własny stabilny UUID. Team może mieć zapisany skład. Zarchiwizowane zawody przechowują własny regulamin i wyniki.
 - **LIVE.** Sędzia publikuje wyniki także z szybkiego rankingu. Publiczny link umożliwia podgląd bez logowania. Po zatwierdzeniu kolejnego wyniku widzowie widzą aktualną tabelę i postęp liczenia. Lokalna praca sędziego działa mimo utraty połączenia, a publikacja synchronizuje się po jego odzyskaniu.
 
 ### Reguły klasyfikacji
 
 - **Pojedyncza tura.** Najpierw porównaj sumę punktów za ryby malejąco, następnie rzeczywistą długość najdłuższej ryby malejąco. Przy pełnym remisie przyznaj miejsce ex aequo i pomiń odpowiednią liczbę kolejnych miejsc, np. `4, 4, 6`.
-- **NK i NS.** Dla `N` faktycznie startujących w danej turze uczestnik bez ryb otrzymuje miejsce `N` (NK, niesklasyfikowany), a nieobecny miejsce `N + 1` (NS). Zapisuj wartość liczbową nawet wtedy, gdy interfejs lub eksport pokazuje status. Przy 10 startujących, z których 6 złowiło ryby, pozostali startujący otrzymują 10. miejsce, a nieobecni 11.
+- **NK i NS.** Dla `N` faktycznie startujących w danej turze uczestnik bez ryb otrzymuje `N` punktów turowych, wyświetlanych w rankingu jako `NK (N)`. Nieobecny otrzymuje `N + 1` (NS). Zapisuj wartość liczbową także wtedy, gdy interfejs lub eksport pokazuje status. Przy 10 startujących, z których 6 złowiło ryby, pozostali startujący mają `NK (10)`, a nieobecni 11 punktów turowych.
 - **Wiele tur i cykle.** Sumuj miejsca z poszczególnych tur. Wygrywa niższa suma miejsc. Przy remisie decyduje większa suma małych punktów (punktów za ryby), następnie dłuższa ryba według rzeczywistego pomiaru, a przy dalszym remisie ex aequo.
 - **Odpisy w rankingu rocznym.** Liczba odpisów jest konfigurowalna i może obejmować nieobecność. Najpierw odpada najgorsze miejsce, a przy równym miejscu tura z mniejszą liczbą małych punktów. Kryterium krótszej największej ryby przy dalszym remisie pozostaje do potwierdzenia. Odpisane wyniki pozostają w historii. W klasyfikacji i rozstrzyganiu remisów uwzględniaj wyłącznie pozostałe tury.
 
@@ -70,7 +75,7 @@ Numery oznaczają etapy planu z rozmowy „Kalkulator punktów wędkarskich”.
 | **0.1** | Kalkulator i ustawienia punktacji | Zaimplementowane |
 | **0.2** | Dokumentacja, wydzielenie CSS, punktacji i obsługi ustawień, JSDoc, testy logiki i regresja GUI | Zaimplementowane i zweryfikowane |
 | **0.3** | Lokalny autozapis kalkulatora i odtwarzanie sesji | Zaimplementowane |
-| **0.4** | Szybki ranking, edycja wyników, klasyfikacja i trwały zapis w IndexedDB | Plan |
+| **0.4** | Szybki ranking, edycja wyników, ostrzeżenie o przeliczeniu, lokalne archiwum i IndexedDB | Zaimplementowane |
 | **0.5** | Eksport do PDF i Excel (`.xlsx`), klasyfikacja i szczegóły połowów | Plan |
 | **0.6** | Instalowalna PWA, uruchamianie offline, testy telefonu i tabletu | Plan |
 | **0.7** | Ranking LIVE, publiczny link i QR, synchronizacja po odzyskaniu połączenia | Plan |
@@ -82,5 +87,5 @@ Numery oznaczają etapy planu z rozmowy „Kalkulator punktów wędkarskich”.
 
 - Rozwijaj wersję webową w HTML, CSS i JavaScript, z GitHub Pages jako hostingiem frontendu. Wydzielaj punktację i klasyfikację stopniowo, tak by można je było uruchamiać niezależnie od DOM i zapisu danych. Zachowuj polskie etykiety, angielskie identyfikatory w kodzie i milimetry w modelu.
 - Zachowuj zgodność z zapisanymi ustawieniami podczas zmian schematu. Zmiany punktacji i zapisu weryfikuj istniejącymi testami z `node:test` i dodawaj przypadki dla nowych reguł.
-- `localStorage` przechowuje ustawienia i bieżącą sesję. IndexedDB jest przewidziane dla rankingu i historii. Backend rozważ przy LIVE i synchronizacji między urządzeniami. Dostawca backendu pozostaje otwarty.
+- Kolejne etapy powinny zachować możliwość odczytania archiwów zapisanych w IndexedDB. Backend rozważ przy LIVE i synchronizacji między urządzeniami. Dostawca backendu pozostaje otwarty.
 - Przeglądy architektury są planowane po etapach 0.4, 0.7 i 0.9. Potrzebę zmiany frameworka lub wprowadzenia TypeScriptu oceń wtedy według złożoności kodu. Do decyzji o aplikacji natywnej na iOS i Androida wróć po sprawdzeniu wersji webowej w terenie.

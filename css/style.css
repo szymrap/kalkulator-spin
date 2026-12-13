@@ -21,7 +21,7 @@ header {
   color: white;
 }
 
-.bar, main {
+.bar, .screen-nav, main {
   max-width: 1120px;
   margin: auto;
   padding: 20px;
@@ -32,6 +32,23 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.screen-nav {
+  display: flex;
+  gap: 8px;
+  padding-block: 0 12px;
+}
+
+.screen-nav button {
+  background: transparent;
+  color: #d8f0e7;
+  border-color: transparent;
+}
+
+.screen-nav button[aria-pressed=true] {
+  background: #d8f0e7;
+  color: #102f2e;
 }
 
 h1, h2, p {
@@ -119,7 +136,7 @@ label {
   font-size: .875rem;
 }
 
-select, input[type=number], .measure input {
+select, input[type=number], input[type=text], .measure input, .result-fish input {
   display: block;
   width: 100%;
   margin-top: 5px;
@@ -303,6 +320,111 @@ form {
   margin-bottom: 12px;
 }
 
+#addToRanking {
+  margin-bottom: 14px;
+}
+
+#rankingTransferStatus, .ranking-best, .archive-meta {
+  color: var(--muted);
+  font-size: .875rem;
+  margin-block: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+.ranking-screen {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ranking-screen h2, #archiveTitle {
+  overflow-wrap: anywhere;
+}
+
+.ranking-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.standings-scroll {
+  overflow-x: auto;
+}
+
+.standings-scroll table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings-scroll th,
+.standings-scroll td {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.standings-scroll th {
+  color: var(--muted);
+}
+
+.standings-scroll th:first-child { width: max(3.6rem, 15%); }
+.standings-scroll th:nth-child(3) { width: 17%; }
+.standings-scroll th:nth-child(4) { width: max(5.2rem, 20%); }
+
+.standings-scroll .ranking-controls, .standings-scroll details {
+  margin-top: 6px;
+  font-size: .875rem;
+}
+
+.standings-scroll details ul {
+  padding-inline-start: 1em;
+}
+
+.fish-value {
+  white-space: nowrap;
+}
+
+.archive-dialog .standings-scroll th:first-child { width: 4.75rem; }
+.archive-dialog .standings-scroll th:last-child { width: 23%; }
+
+.archives {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.archives li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-top: 12px;
+}
+
+.archives button {
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.archive-dialog {
+  width: min(760px, calc(100% - 24px));
+}
+
+.result-fish {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+#rankingStatus, #rankingNameError, #rankingConfirmError, #resultEditError {
+  color: #925016;
+}
+
 .fish-number {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -346,10 +468,19 @@ form {
   .bar, main {
     padding: 12px;
   }
+  .screen-nav {
+    padding-inline: 12px;
+  }
   section {
     padding: 14px;
   }
   .keypad button {
     min-height: 48px;
   }
+  .standings-scroll th, .standings-scroll td {
+    padding-inline: 3px;
+    font-size: .875rem;
+  }
+  .archive-dialog .standings-scroll th:first-child { width: 3.6rem; }
+  .archive-dialog .standings-scroll th:last-child { width: 5.2rem; }
 }

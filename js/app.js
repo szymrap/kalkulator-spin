@@ -1,10 +1,11 @@
 'use strict';
 
 const {defaults, measurement, qualifies, score} = scoring;
-const settings = settingsStorage.load();
 const speciesNames = Object.keys(defaults).sort((a,b) => a.localeCompare(b,'pl'));
-const session = openCalculatorSession(speciesNames);
-const {catches} = session;
+let state;
+let database;
+let legacySession;
+let busy = false;
 let input = '';
 /** @type {number | null} Index of the catch being edited. */
 let editing = null;
@@ -50,18 +51,57 @@ function showSessionStatus(message = '') {
   status.textContent = message;
   status.hidden = !message;
 }
-function saveCatches() {
-  const result = session.save();
-  if (result === 'changed') {
-    showSessionStatus('Zapis zmienił się w innej karcie. Zmiany w tej karcie są tylko tymczasowe.');
-  } else if (result === 'unavailable') {
-    showSessionStatus('Nie udało się zapisać wyniku. Następna zmiana ponowi próbę zapisu.');
-  } else {
-    showSessionStatus();
+async function changeWorkspace(update) {
+  if (busy) throw new Error('Zaczekaj na zakończenie zapisu.');
+  busy = true;
+  const screen = el('calculatorScreen').hidden ? el('rankingScreen') : el('calculatorScreen');
+  screen.inert = true;
+  try {
+    const next = structuredClone(state);
+    update(next);
+    if (database) {
+      state = await database.save(state.revision, next);
+      showSessionStatus();
+      return true;
+    }
+    const settingsChanged = JSON.stringify(next.settings) !== JSON.stringify(state.settings);
+    state = next;
+    if (settingsChanged) return settingsStorage.save(state.settings);
+    legacySession.catches.splice(0, legacySession.catches.length, ...state.catches);
+    const result = legacySession.save();
+    if (result === 'changed') {
+      showSessionStatus('Zapis zmienił się w innej karcie. Zmiany w tej karcie są tymczasowe.');
+    } else if (result === 'unavailable') {
+      showSessionStatus('Nie udało się zapisać wyniku. Następna zmiana ponowi próbę zapisu.');
+    } else {
+      showSessionStatus();
+    }
+    return result === 'saved';
+  } finally {
+    busy = false;
+    screen.inert = false;
+    render();
   }
 }
+
+async function changeCatches(update, done) {
+  try {
+    await changeWorkspace(update);
+    showTransferStatus();
+    done();
+    render();
+  } catch (error) {
+    showSessionStatus(error.message);
+  }
+}
+
+function showTransferStatus(message = '') {
+  const status = el('rankingTransferStatus');
+  status.textContent = message;
+  status.hidden = !message;
+}
 function renderEntry() {
-  const {rules, limit} = settings;
+  const {settings: {rules, limit}, catches} = state;
   const rule = rules[species.value];
   const value = measurement(input);
   const valid = value > 0 && qualifies(value,rule);
@@ -84,7 +124,7 @@ function resetEntry() {
   renderEntry();
 }
 function renderResults() {
-  const {rules, limit} = settings;
+  const {settings: {rules, limit}, catches} = state;
   let total = 0;
   let longest;
   let shortest;
@@ -131,13 +171,12 @@ function renderResults() {
     controls.append(button('×', () => {
       const dialog = el('deleteFishDialog');
       el('deleteFishDetails').textContent = fish.species + ' ' + cm(fish.length).replace(' cm','cm');
-      el('confirmDeleteFish').onclick = () => {
+      el('confirmDeleteFish').onclick = async () => {
         dialog.close();
-        catches.splice(index,1);
-        saveCatches();
-        if (editing === index) resetEntry();
-        else if (editing !== null && editing > index) editing--;
-        render();
+        await changeCatches(next => next.catches.splice(index, 1), () => {
+          if (editing === index) resetEntry();
+          else if (editing !== null && editing > index) editing--;
+        });
       };
       dialog.showModal();
     }, {'aria-label':'Usuń rybę ' + (index + 1)}));
@@ -151,29 +190,33 @@ function renderResults() {
   el('fishNumberHeading').hidden = catches.length === 0;
   el('count').textContent = catches.length + ' / ' + limit;
 }
-function render() { renderEntry(); renderResults(); }
+function render() {
+  renderEntry();
+  renderResults();
+  if (!el('rankingScreen').hidden) rankingView.render();
+}
 species.addEventListener('change',renderEntry);
 el('clear').onclick = () => {input = ''; renderEntry();};
 el('cancel').onclick = resetEntry;
 el('add').onclick = () => {
   if (el('add').disabled) return;
-  const fish = {species:species.value,length:measurement(input)};
-  if (editing === null) catches.push(fish);
-  else catches[editing] = fish;
-  saveCatches();
-  resetEntry();
-  renderResults();
+  const fish = {species: species.value, length: measurement(input)};
+  void changeCatches(next => {
+    if (editing === null) next.catches.push(fish);
+    else next.catches[editing] = fish;
+  }, resetEntry);
 };
+
 function startNextCompetitor() {
-  catches.length = 0;
-  saveCatches();
-  species.value = 'Okoń';
-  resetEntry();
-  renderResults();
+  void changeCatches(next => { next.catches = []; }, () => {
+    species.value = 'Okoń';
+    resetEntry();
+  });
 }
+
 const nextCompetitorDialog = el('nextCompetitorDialog');
 el('next').onclick = () => {
-  if (catches.length) nextCompetitorDialog.showModal();
+  if (state.catches.length) nextCompetitorDialog.showModal();
   else startNextCompetitor();
 };
 el('confirmNextCompetitor').onclick = () => {
@@ -181,7 +224,7 @@ el('confirmNextCompetitor').onclick = () => {
   startNextCompetitor();
 };
 document.addEventListener('keydown', event => {
-  if (document.querySelector('dialog[open]') || event.ctrlKey || event.altKey || event.metaKey || event.target === species) return;
+  if (!state || busy || el('calculatorScreen').hidden || document.querySelector('dialog[open]') || event.ctrlKey || event.altKey || event.metaKey || event.target === species) return;
   if (/^[0-9.,]$/.test(event.key) || event.key === 'Backspace') {
     event.preventDefault();
     enter(event.key === 'Backspace' ? '⌫' : event.key === '.' ? ',' : event.key);
@@ -191,6 +234,67 @@ document.addEventListener('keydown', event => {
   }
 });
 
-bindSettingsDialog({settings, speciesNames, selectedSpecies: () => species.value, onChange: render});
-if (!session.restored) showSessionStatus('Nie udało się odtworzyć zapisanego wyniku.');
-render();
+const rankingView = bindRankingView({
+  read: () => state,
+  change: changeWorkspace,
+  speciesNames, button, cm, pts,
+  onTransfer(message) {
+    species.value = 'Okoń';
+    resetEntry();
+    showTransferStatus(message);
+  },
+});
+
+function showScreen(ranking) {
+  if (busy) return;
+  el('calculatorScreen').hidden = ranking;
+  el('rankingScreen').hidden = !ranking;
+  el('calculatorTab').setAttribute('aria-pressed', !ranking);
+  el('rankingTab').setAttribute('aria-pressed', ranking);
+  if (ranking) rankingView.render();
+}
+
+el('calculatorTab').onclick = () => showScreen(false);
+el('rankingTab').onclick = () => showScreen(true);
+
+bindSettingsDialog({
+  getSettings: () => state.settings,
+  speciesNames,
+  selectedSpecies: () => species.value,
+  needsRankingWarning: next => state.active?.entries.length
+    && rankingLogic.rulesChanged(state.settings.rules, next.rules),
+  async onSave(next) {
+    if (!await changeWorkspace(draft => { draft.settings = next; })) {
+      throw new Error('Zapisano ustawienia na czas tej sesji.');
+    }
+  },
+});
+
+async function initialize() {
+  legacySession = openCalculatorSession(speciesNames);
+  const initial = {
+    settings: settingsStorage.load(),
+    catches: legacySession.catches,
+    active: null,
+    archives: [],
+  };
+  try {
+    database = await workspaceStorage.open(initial);
+    state = database.state;
+    if (!legacySession.restored && state.revision === 0) {
+      showSessionStatus('Nie udało się odtworzyć poprzedniego wyniku.');
+    }
+  } catch {
+    // Keep the standalone calculator usable on devices with IndexedDB disabled.
+    state = initial;
+    el('addToRanking').disabled = true;
+    showSessionStatus('Nie udało się otworzyć bazy wyników. Kalkulator działa w trybie awaryjnym.');
+    el('rankingStatus').textContent = 'Ranking jest niedostępny. Przeglądarka nie otworzyła lokalnej bazy wyników.';
+    el('rankingStatus').hidden = false;
+  }
+  for (const id of ['settings', 'calculatorTab', 'rankingTab']) el(id).disabled = false;
+  el('calculatorScreen').inert = false;
+  render();
+}
+
+void initialize();
