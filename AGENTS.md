@@ -14,8 +14,8 @@ Projekt służy do liczenia punktów i prowadzenia szybkiego rankingu w zawodach
 - Zmiana reguł przelicza bieżącą listę. Ryba, która spadła poniżej nowego minimum, pozostaje na liście i zajmuje miejsce w limicie, otrzymuje 0 pkt i wypada z porównania długości. Obniżenie limitu zachowuje dodane ryby i blokuje kolejne, dopóki liczba zgłoszeń nie spadnie poniżej limitu.
 - Przy zmianie reguł punktacji i aktywnym rankingu z wynikami sędzia potwierdza „Zapisz i przelicz”. Anulowanie zachowuje ustawienia i wyniki. Zmiana samego limitu nie wymaga tego potwierdzenia.
 - Sędzia kończy ranking przyciskiem „Zakończ ranking” i potwierdza operację. Jeśli są jeszcze ryby w kalkulatorze, dialog uprzedza, że lista zostanie wyczyszczona. Archiwum przechowuje końcową tabelę, szczegóły połowów i kopię reguł. Lista zakończonych rankingów pokazuje liczbę uczestników i sumę wszystkich zapisanych ryb. Ponowne otwarcie strony zachowuje aktywny ranking. Po zakończeniu pierwszy kolejny wynik tworzy nowy ranking z innym UUID.
-- Lokalna kopia projektu działa bez sieci. Otwarta aplikacja generuje eksporty lokalnie w przeglądarce. Strona nie ma jeszcze Service Workera, instalacji jako PWA ani publikacji LIVE.
-- Stopka wyświetla `ver. 0.5.2`. Adresy CSS i JavaScript w `index.html` mają parametr `v` zgodny z wydaniem. Przy zmianie wersji w stopce zaktualizuj również te adresy, aby przeglądarka pobrała pliki odpowiadające nowemu HTML.
+- Aplikacja działa jako PWA po HTTPS lub na `localhost`. Service Worker zapisuje pliki całej wersji, wraz z bibliotekami eksportu, w Cache Storage. Po komunikacie **Gotowa do pracy offline** kalkulator można zamknąć i ponownie uruchomić bez sieci. Bezpośrednie otwarcie lokalnego `index.html` również działa jako kalkulator.
+- Stopka wyświetla `ver. 0.6`. Przy wydaniu zmień wersję w stopce, znaczniku `application-version`, adresach CSS, JavaScript i manifestu w `index.html` oraz stałą `version` w Service Workerze. Aktualizuj listę zasobów w Service Workerze przy dodawaniu plików potrzebnych offline.
 
 ## Struktura i weryfikacja
 
@@ -33,7 +33,9 @@ Projekt służy do liczenia punktów i prowadzenia szybkiego rankingu w zawodach
 | [`js/ranking-export.js`](js/ranking-export.js) | Generowanie protokołu PNG, PDF i Excel |
 | [`vendor/`](vendor/) | Lokalne dystrybucje PDFMake 0.2.23 z fontami Roboto i ExcelJS 4.4.0 wraz z licencjami |
 | [`js/app.js`](js/app.js) | Klawiatura, bieżące połowy, edycja i wyświetlanie wyniku |
-| [`tests/`](tests/) | Testy punktacji, ustawień, sesji, klasyfikacji i przenoszenia archiwum w `node:test` |
+| [`manifest.webmanifest`](manifest.webmanifest) i [`icons/`](icons/) | Konfiguracja instalacji PWA i ikony |
+| [`sw.js`](sw.js) oraz [`js/pwa.js`](js/pwa.js) | Cache offline, instalacja, informacja o gotowości i aktualizacjach |
+| [`tests/`](tests/) | Testy punktacji, ustawień, sesji, klasyfikacji, przenoszenia archiwum i PWA w `node:test` |
 
 Uruchom `node --test` w katalogu projektu, korzystając z Node.js 18 lub nowszego. Testy obejmują granice wymiarów, zaokrąglanie, formaty ustawień v1–v3, odtwarzanie starszej sesji, remisy, NK i zachowanie danych archiwalnych. W przeglądarce sprawdź migrację 0.3, zapis zawodnika i ponowne otwarcie aplikacji, anulowanie zmiany punktacji, zakończenie rankingu z wynikiem w kalkulatorze oraz niezmienność archiwum po zmianie punktacji. Sprawdź też układ przy szerokości telefonu i komputera.
 
@@ -77,11 +79,33 @@ Przypadki kontrolne dla domyślnych reguł. Okoń 19,9 cm jest poniżej minimum,
 - Zatwierdzona korekta przelicza punkty, miejsca, punkty turowe, NK, sumę ryb i BIG FISH według reguł zapisanych z zawodami. Zawody pozostają zakończone z tym samym UUID i pierwotną datą zakończenia. Zapisz datę ostatniej korekty, aby sędziowie mogli rozróżnić wersje. Aktywny ranking i ustawienia kalkulatora pozostają w dotychczasowym stanie. Kolejne eksporty pokazują zatwierdzoną wersję.
 - Przy wdrożeniu sprawdź import czwartego rankingu do archiwum z trzema pozycjami, ponowny import tego samego pliku, konflikt po korekcie u drugiego sędziego oraz eksport po korekcie przy zmienionych ustawieniach bieżącego kalkulatora. Zweryfikuj udostępnienie PNG na telefonie, pobranie PNG bez obsługi Web Share i pełną tabelę PDF na wielu stronach.
 
+## Etap 0.6 — instalacja PWA i praca offline
+
+- Dodaj manifest aplikacji z nazwą i ikonami oraz Service Workera przechowującego komplet plików potrzebnych do uruchomienia kalkulatora offline. Po pierwszym uruchomieniu online użytkownik może otwierać aplikację z ikony na telefonie, tablecie lub komputerze, zarówno z dostępem do internetu, jak i bez niego.
+- W nagłówku, obok **Ustawienia**, umieść przycisk **Zainstaluj aplikację**. Jeśli przeglądarka udostępnia systemowe okno instalacji, kliknięcie uruchamia je bezpośrednio (np. Chrome na Androidzie oraz Chrome i Edge na komputerze). Na iPhonie i iPadzie pokaż krótką instrukcję instalacji przez menu udostępniania, a w Safari na Macu instrukcję dodania do Docka.
+- Przy przycisku instalacji wyświetl informację **„Zalecamy korzystanie z aplikacji i jej instalację w przeglądarce Chrome, Edge lub Safari.”**
+- Ukryj przycisk po potwierdzonej instalacji, w aplikacji uruchomionej w trybie samodzielnym oraz w przeglądarkach, dla których instalacja jest niedostępna. Dostosuj zachowanie do rzeczywistych możliwości przeglądarki.
+- W trybie offline zapewnij liczenie punktów, prowadzenie rankingów, odczyt i korekty archiwum, import i eksport JSON oraz eksport PNG, PDF i Excel. Aktualizacja plików aplikacji zachowuje dane użytkownika w IndexedDB.
+- Cache jednej wersji jest przygotowywany w całości przed aktywacją. Service Worker korzysta z kompletu plików tej wersji, a przygotowana aktualizacja czeka na zamknięcie wszystkich poprzednich okien aplikacji. Interfejs informuje o oczekującej aktualizacji. Przy uruchomieniu nowej wersji Service Worker usuwa starsze cache wyłącznie w zakresie kalkulatora.
+- Safari na iPhonie, iPadzie i Macu może uruchomić zainstalowaną aplikację z osobną przestrzenią danych. Instrukcja instalacji przypomina o zakończeniu bieżącego rankingu i przeniesieniu archiwum przez JSON oraz o pierwszym uruchomieniu z ikony przy dostępie do internetu.
+- Wykonano testy Chrome po przejściu z 0.5.2, ponownym uruchomieniu bez sieci, zapisie rankingu, eksporcie JSON, PNG, PDF i Excel offline oraz przejściu na testową nowszą wersję z zachowaniem IndexedDB. Testy na fizycznych urządzeniach Android i iOS pozostają do wykonania.
+- Sprawdź instalację, ponowne otwarcie offline i aktualizacje na Androidzie, iOS i komputerze, z uwzględnieniem przeglądarek obsługujących poszczególne sposoby instalacji.
+
+## Etap 0.7 — backend, synchronizacja i zabezpieczenie danych
+
+- Wprowadź backend, trwałą bazę danych i konto sędziego umożliwiające dostęp do własnych rankingów na różnych urządzeniach. Zachowaj możliwość korzystania z lokalnego kalkulatora bez logowania.
+- Automatycznie zapisuj na serwerze aktywne i zakończone rankingi zalogowanego sędziego, w tym zatwierdzone wyniki, korekty, szczegóły połowów i reguły zawodów. Synchronizacja obejmuje również zawody wprowadzone przed zalogowaniem, po przypisaniu ich do konta.
+- Podczas braku internetu zapisuj zmiany w IndexedDB i synchronizuj je automatycznie po odzyskaniu połączenia, gdy aplikacja działa. Wyświetlaj stan synchronizacji, aby sędzia wiedział, które zmiany są już zabezpieczone na serwerze. Ponowienie operacji powinno zachować UUID i uniknąć dublowania wyników oraz utraty zmian w przypadku konfliktów.
+- Zapewnij odtworzenie rankingów konta po ponownej instalacji aplikacji, zmianie telefonu lub zalogowaniu na innym urządzeniu. Backend ma utrzymywać kopie zapasowe z możliwością odtworzenia danych także po awarii lub przypadkowym usunięciu.
+- Domyślnie przechowuj rankingi jako prywatne dane konta sędziego. Dostęp publiczny i publikacja LIVE stanowią zakres etapu 0.8.
+- Przed przejściem do LIVE zweryfikuj synchronizację online i offline, konflikty między urządzeniami, odtworzenie danych po utracie lokalnego zapisu oraz odtworzenie kopii zapasowej serwera.
+
 ## Wymagania dla kolejnych etapów
 
 - **Zawody.** Zakończony szybki ranking ma umożliwiać późniejszy zapis jako zawody. Przynależność do cyklu jest opcjonalna.
 - **Uczestnicy i historia.** Zawodnik i team podlegają tym samym regułom klasyfikacji. W docelowej bazie oba typy uczestników mają własny stabilny UUID. Team może mieć zapisany skład. Zarchiwizowane zawody przechowują własny regulamin i wyniki.
 - **LIVE.** Sędzia publikuje wyniki także z szybkiego rankingu. Publiczny link umożliwia podgląd bez logowania. Po zatwierdzeniu kolejnego wyniku widzowie widzą aktualną tabelę i postęp liczenia. Lokalna praca sędziego działa mimo utraty połączenia, a publikacja synchronizuje się po jego odzyskaniu.
+- **Widok zawodnika.** Zawodnik sam wpisuje swoje ryby w kalkulatorze i porównuje wynik z wynikiem sędziego. Gdy organizator udostępni reguły danych zawodów, kalkulator może użyć ich do sprawdzenia punktów. Widok pokazuje ranking LIVE podczas publikacji oraz wyniki zakończonych zawodów dostępne publicznie. Wyniki sędziego i publiczne archiwum są w tym widoku dostępne do odczytu, a obliczenia zawodnika pozostają jego własną sesją.
 
 ### Reguły klasyfikacji
 
@@ -101,15 +125,17 @@ Numery oznaczają etapy planu z rozmowy „Kalkulator punktów wędkarskich”.
 | **0.3** | Lokalny autozapis kalkulatora i odtwarzanie sesji | Zaimplementowane |
 | **0.4** | Szybki ranking, edycja wyników, ostrzeżenie o przeliczeniu, lokalne archiwum i IndexedDB | Zaimplementowane |
 | **0.5** | Udostępnianie i eksport PNG, PDF, Excel, import i eksport archiwum JSON oraz korekta zakończonych rankingów | Zaimplementowane |
-| **0.6** | Instalowalna PWA, uruchamianie offline, testy telefonu i tabletu | Plan |
-| **0.7** | Ranking LIVE, publiczny link i QR, synchronizacja po odzyskaniu połączenia | Plan |
-| **0.8** | Baza zawodników i teamów, listy startowe, zawody niezależne, historia i regulamin zawodów | Plan |
-| **0.9** | Zawody wieloturowe, cykle, rankingi roczne i wieloletnie, odpisy tur | Plan |
+| **0.6** | Instalowalna PWA, przycisk instalacji, uruchamianie offline, testy telefonu, tabletu i komputera | Zaimplementowane. Testy Chrome zakończone, próby na fizycznych urządzeniach mobilnych do wykonania |
+| **0.7** | Backend, konto sędziego, automatyczna synchronizacja i kopie zapasowe rankingów, odzyskiwanie danych | Plan |
+| **0.8** | Ranking LIVE, publiczny link i QR | Plan |
+| **0.9** | Baza zawodników i teamów, listy startowe, zawody niezależne, historia i regulamin zawodów | Plan |
+| **0.10** | Zawody wieloturowe, cykle, rankingi roczne i wieloletnie, odpisy tur | Plan |
 | **1.0** | Wydanie produkcyjne po testach regresji, integralności danych i próbach terenowych | Plan |
+| **Bez przypisanej wersji** | Widok zawodnika z kalkulatorem kontrolnym, podglądem LIVE i dostępem do publicznego archiwum | Plan długoterminowy |
 
 ## Wskazówki dla agenta
 
 - Rozwijaj wersję webową w HTML, CSS i JavaScript, z GitHub Pages jako hostingiem frontendu. Wydzielaj punktację i klasyfikację stopniowo, tak by można je było uruchamiać niezależnie od DOM i zapisu danych. Zachowuj polskie etykiety, angielskie identyfikatory w kodzie i milimetry w modelu.
 - Zachowuj zgodność z zapisanymi ustawieniami podczas zmian schematu. Zmiany punktacji i zapisu weryfikuj istniejącymi testami z `node:test` i dodawaj przypadki dla nowych reguł.
-- Kolejne etapy powinny zachować możliwość odczytania archiwów zapisanych w IndexedDB. Backend rozważ przy LIVE i synchronizacji między urządzeniami. Dostawca backendu pozostaje otwarty.
-- Przeglądy architektury są planowane po etapach 0.4, 0.7 i 0.9. Potrzebę zmiany frameworka lub wprowadzenia TypeScriptu oceń wtedy według złożoności kodu. Do decyzji o aplikacji natywnej na iOS i Androida wróć po sprawdzeniu wersji webowej w terenie.
+- Kolejne etapy powinny zachować możliwość odczytania archiwów zapisanych w IndexedDB. Backend wprowadzamy w 0.7, aby zabezpieczyć dane i synchronizować je między urządzeniami przed publikacją LIVE. Dostawca backendu pozostaje otwarty.
+- Przeglądy architektury są planowane po etapach 0.4, 0.7, 0.8 i 0.10. Potrzebę zmiany frameworka lub wprowadzenia TypeScriptu oceń wtedy według złożoności kodu. Do decyzji o aplikacji natywnej na iOS i Androida wróć po sprawdzeniu wersji webowej w terenie.

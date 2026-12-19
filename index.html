@@ -2,13 +2,23 @@
 <html lang="pl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="application-version" content="0.6">
+<meta name="theme-color" content="#102f2e">
+<link rel="manifest" href="manifest.webmanifest?v=0.6">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>Kalkulator spinningowy</title>
-<link rel="stylesheet" href="css/style.css?v=0.5.2">
+<link rel="stylesheet" href="css/style.css?v=0.6">
 <header>
 <div class="bar">
 <h1>Kalkulator spinningowy</h1>
+<div class="header-actions">
+<button class="ghost" id="installApp" hidden>Zainstaluj aplikację</button>
 <button class="ghost" id="settings" disabled>Ustawienia</button>
 </div>
+</div>
+<p class="pwa-note" id="installAdvice" hidden>Zalecamy korzystanie z aplikacji i jej instalację w przeglądarce Chrome, Edge lub Safari.</p>
+<p class="pwa-note" id="pwaStatus" role="status" hidden></p>
 <nav class="screen-nav" aria-label="Widok aplikacji">
 <button id="calculatorTab" aria-controls="calculatorScreen" aria-pressed="true" disabled>Kalkulator</button>
 <button id="rankingTab" aria-controls="rankingScreen" aria-pressed="false" disabled>Ranking</button>
@@ -66,7 +76,7 @@
 <footer class="site-footer">
 © Szymon Rąpała<br>
 <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a><br>
-ver. 0.5.2
+ver. 0.6
 </footer>
 <dialog id="rulesDialog" aria-labelledby="rulesTitle">
 <form id="rulesForm">
@@ -175,17 +185,27 @@ ver. 0.5.2
 <div class="row"><h2 id="pngPagesTitle">Pobierz strony PNG</h2><form method="dialog"><button autofocus>Zamknij</button></form></div>
 <div class="archive-options" id="pngPages"></div>
 </dialog>
-<script src="vendor/pdfmake/pdfmake.min.js?v=0.5.2"></script>
-<script src="vendor/pdfmake/vfs_fonts.js?v=0.5.2"></script>
-<script src="vendor/exceljs/exceljs.min.js?v=0.5.2"></script>
-<script src="js/scoring.js?v=0.5.2"></script>
-<script src="js/settings.js?v=0.5.2"></script>
-<script src="js/session.js?v=0.5.2"></script>
-<script src="js/workspace.js?v=0.5.2"></script>
-<script src="js/ranking.js?v=0.5.2"></script>
-<script src="js/archive.js?v=0.5.2"></script>
-<script src="js/ranking-export.js?v=0.5.2"></script>
-<script src="js/archive-view.js?v=0.5.2"></script>
-<script src="js/ranking-view.js?v=0.5.2"></script>
-<script src="js/app.js?v=0.5.2"></script>
+<dialog id="installInstructions" aria-labelledby="installInstructionsTitle">
+<form method="dialog">
+<h2 id="installInstructionsTitle">Zainstaluj aplikację</h2>
+<p id="installSteps"></p>
+<p>Po dodaniu ikony uruchom aplikację z dostępem do internetu i poczekaj na komunikat „Gotowa do pracy offline”.</p>
+<small id="installDataNote"></small>
+<div class="row"><button>Zamknij</button></div>
+</form>
+</dialog>
+<script src="vendor/pdfmake/pdfmake.min.js?v=0.6"></script>
+<script src="vendor/pdfmake/vfs_fonts.js?v=0.6"></script>
+<script src="vendor/exceljs/exceljs.min.js?v=0.6"></script>
+<script src="js/scoring.js?v=0.6"></script>
+<script src="js/settings.js?v=0.6"></script>
+<script src="js/session.js?v=0.6"></script>
+<script src="js/workspace.js?v=0.6"></script>
+<script src="js/ranking.js?v=0.6"></script>
+<script src="js/archive.js?v=0.6"></script>
+<script src="js/ranking-export.js?v=0.6"></script>
+<script src="js/archive-view.js?v=0.6"></script>
+<script src="js/ranking-view.js?v=0.6"></script>
+<script src="js/app.js?v=0.6"></script>
+<script src="js/pwa.js?v=0.6"></script>
 </html>

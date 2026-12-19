@@ -32,6 +32,23 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.pwa-note {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px 8px;
+  color: #d8f0e7;
+  font-size: .875rem;
 }
 
 .screen-nav {
@@ -589,6 +606,9 @@ form {
     padding: 12px;
   }
   .screen-nav {
+    padding-inline: 12px;
+  }
+  .pwa-note {
     padding-inline: 12px;
   }
   section {
