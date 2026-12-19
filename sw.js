@@ -1,6 +1,6 @@
 'use strict';
 
-const version = '0.6.1';
+const version = '0.6.2';
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'kalkulator-spin:' + scope.href + ':';
 const cacheName = cachePrefix + version;

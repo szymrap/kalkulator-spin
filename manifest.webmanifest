@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Kalkulator spinningowy",
-  "short_name": "Kalkulator spin",
+  "name": "SpinCup",
+  "short_name": "SpinCup",
   "description": "Kalkulator punktów i ranking zawodów spinningowych",
   "lang": "pl",
   "start_url": "./",

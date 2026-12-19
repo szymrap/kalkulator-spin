@@ -1,8 +1,10 @@
-# Kalkulator spinningowy
+# SpinCup
 
 Projekt służy do liczenia punktów i prowadzenia szybkiego rankingu w zawodach spinningowych na telefonie, tablecie lub komputerze. Kalkulator otwiera się od razu, bez logowania, podawania nazwiska i zakładania zawodów. Kolejne etapy rozszerzą go o eksport, obsługę zawodów i cykli oraz publikację LIVE. Sędzia może liczyć i zapisywać wyniki bez internetu, gdy aplikacja jest już otwarta.
 
 ## Stan repozytorium
+
+- Od wersji 0.6.2 aplikacja nosi nazwę SpinCup. Nazwa bazy IndexedDB, klucze localStorage, identyfikator PWA, adres strony i identyfikator formatu JSON zachowują zgodność z poprzednimi wersjami.
 
 - Otwórz [`index.html`](index.html) bezpośrednio w przeglądarce. Do sprawdzenia działania przez HTTP możesz uruchomić `python3 -m http.server 8000` w katalogu projektu i wejść na `http://localhost:8000`. Aplikacja używa zwykłych skryptów i ścieżek względnych. Działa jako pliki statyczne na GitHub Pages bez kompilacji i pobierania zależności z CDN.
 - Interfejs jest po polsku i ma układ dostosowany do wąskiego ekranu. Obsługuje 16 gatunków, skróty do sześciu z nich, klawiaturę ekranową i fizyczną oraz podgląd punktacji. Lista jednego zawodnika pokazuje kolejność zgłoszeń, punkty za ryby, sumę i najdłuższą rybę. Edycja działa również po osiągnięciu limitu. Usunięcie ryby i wyczyszczenie niepustej listy przez „Następny zawodnik” wymagają potwierdzenia.
@@ -15,7 +17,7 @@ Projekt służy do liczenia punktów i prowadzenia szybkiego rankingu w zawodach
 - Przy zmianie reguł punktacji i aktywnym rankingu z wynikami sędzia potwierdza „Zapisz i przelicz”. Anulowanie zachowuje ustawienia i wyniki. Zmiana samego limitu nie wymaga tego potwierdzenia.
 - Sędzia kończy ranking przyciskiem „Zakończ ranking” i potwierdza operację. Jeśli są jeszcze ryby w kalkulatorze, dialog uprzedza, że lista zostanie wyczyszczona. Archiwum przechowuje końcową tabelę, szczegóły połowów i kopię reguł. Lista zakończonych rankingów pokazuje liczbę uczestników i sumę wszystkich zapisanych ryb. Ponowne otwarcie strony zachowuje aktywny ranking. Po zakończeniu pierwszy kolejny wynik tworzy nowy ranking z innym UUID.
 - Aplikacja działa jako PWA po HTTPS lub na `localhost`. Service Worker zapisuje pliki całej wersji, wraz z bibliotekami eksportu, w Cache Storage. Po zakończeniu przygotowania trybu offline kalkulator można zamknąć i ponownie uruchomić bez sieci. Bezpośrednie otwarcie lokalnego `index.html` również działa jako kalkulator.
-- Stopka wyświetla `ver. 0.6.1`. Przy wydaniu zmień wersję w stopce, znaczniku `application-version`, adresach CSS, JavaScript i manifestu w `index.html` oraz stałą `version` w Service Workerze. Aktualizuj listę zasobów w Service Workerze przy dodawaniu plików potrzebnych offline.
+- Stopka wyświetla `ver. 0.6.2`. Przy wydaniu zmień wersję w stopce, znaczniku `application-version`, adresach CSS, JavaScript i manifestu w `index.html` oraz stałą `version` w Service Workerze. Aktualizuj listę zasobów w Service Workerze przy dodawaniu plików potrzebnych offline.
 
 ## Struktura i weryfikacja
 
@@ -82,7 +84,7 @@ Przypadki kontrolne dla domyślnych reguł. Okoń 19,9 cm jest poniżej minimum,
 ## Etap 0.6 — instalacja PWA i praca offline
 
 - Dodaj manifest aplikacji z nazwą i ikonami oraz Service Workera przechowującego komplet plików potrzebnych do uruchomienia kalkulatora offline. Po pierwszym uruchomieniu online użytkownik może otwierać aplikację z ikony na telefonie, tablecie lub komputerze, zarówno z dostępem do internetu, jak i bez niego.
-- W wersji 0.6.1 nagłówek pokazuje ikonę aplikacji obok tytułu. Na dole okna **Ustawienia**, poza formularzem punktacji, umieść przycisk **Zainstaluj aplikację**. Jeśli przeglądarka udostępnia systemowe okno instalacji, kliknięcie uruchamia je bezpośrednio (np. Chrome na Androidzie oraz Chrome i Edge na komputerze). Na iPhonie i iPadzie pokaż krótką instrukcję instalacji przez menu udostępniania, a w Safari na Macu instrukcję dodania do Docka.
+- Nagłówek pokazuje ikonę aplikacji obok tytułu (64 px na komputerze i 52 px na wąskim ekranie od wersji 0.6.2). Na dole okna **Ustawienia**, poza formularzem punktacji, umieść przycisk **Zainstaluj aplikację**. Jeśli przeglądarka udostępnia systemowe okno instalacji, kliknięcie uruchamia je bezpośrednio (np. Chrome na Androidzie oraz Chrome i Edge na komputerze). Na iPhonie i iPadzie pokaż krótką instrukcję instalacji przez menu udostępniania, a w Safari na Macu instrukcję dodania do Docka.
 - Na telefonach ukryj zalecenie dotyczące przeglądarek. Na komputerze przy przycisku instalacji wyświetl informację **„Zalecamy korzystanie z aplikacji i jej instalację w przeglądarce Chrome, Edge lub Safari.”**
 - Ukryj przycisk po potwierdzonej instalacji, w aplikacji uruchomionej w trybie samodzielnym oraz w przeglądarkach, dla których instalacja jest niedostępna. Dostosuj zachowanie do rzeczywistych możliwości przeglądarki.
 - W trybie offline zapewnij liczenie punktów, prowadzenie rankingów, odczyt i korekty archiwum, import i eksport JSON oraz eksport PNG, PDF i Excel. Aktualizacja plików aplikacji zachowuje dane użytkownika w IndexedDB.

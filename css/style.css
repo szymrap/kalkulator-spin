@@ -624,8 +624,8 @@ form {
     gap: 8px;
   }
   h1 img {
-    width: 36px;
-    height: 36px;
+    width: 52px;
+    height: 52px;
   }
   .screen-nav {
     padding-inline: 12px;
@@ -683,6 +683,10 @@ form {
 }
 
 @media (max-width: 400px) {
+  .bar #settings {
+    padding-inline: 8px;
+  }
+
   .archive-list-header h2 {
     font-size: 1rem;
   }

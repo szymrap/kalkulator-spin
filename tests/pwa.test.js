@@ -80,6 +80,10 @@ function worker() {
 test('manifest, footer, versioned resources and icons agree with the release', async () => {
   assert.match(html, new RegExp('ver\\. ' + version.replaceAll('.', '\\.') + '\\b'));
   assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.name, 'SpinCup');
+  assert.equal(manifest.short_name, 'SpinCup');
+  assert.equal(manifest.id, './');
+  assert.match(html, /<title>SpinCup<\/title>/);
   assert.equal(manifest.start_url, './');
   assert.equal(manifest.scope, './');
   for (const resource of dependencies) {
