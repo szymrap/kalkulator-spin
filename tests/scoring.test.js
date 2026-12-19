@@ -2,7 +2,15 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {defaults, measurement, qualifies, score} = require('../js/scoring.js');
+const {defaults, speciesLabel, measurement, qualifies, score} = require('../js/scoring.js');
+
+test('the short trout label preserves the existing species key and the other trout labels', () => {
+  assert.equal(speciesLabel('Pstrąg potokowy'), 'Pstrąg');
+  assert.equal(speciesLabel('Pstrąg tęczowy'), 'Pstrąg tęczowy');
+  assert.equal(speciesLabel('Pstrąg źródlany'), 'Pstrąg źródlany');
+  assert.equal(score(301, defaults['Pstrąg potokowy']), 350);
+  assert.equal(defaults['Pstrąg'], undefined);
+});
 
 test('keypad measurements are converted to integer millimetres', () => {
   for (const [input, length] of [['', 0], ['0,1', 1], ['20', 200], ['20,', 200], ['45,1', 451], ['999,9', 9999]]) {

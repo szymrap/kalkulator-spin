@@ -109,7 +109,7 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
       container.className = 'result-fish';
       const species = document.createElement('select');
       species.setAttribute('aria-label', 'Gatunek');
-      for (const name of speciesNames) species.add(new Option(name, name));
+      for (const name of speciesNames) species.add(new Option(scoring.speciesLabel(name), name));
       species.value = original?.species ?? 'Okoń';
       const length = document.createElement('input');
       length.setAttribute('aria-label', 'Długość (cm)');
@@ -122,7 +122,7 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
         fields.delete(container);
         container.remove();
         append.disabled = fields.size >= limit;
-      }, {'aria-label': 'Usuń ' + species.value + ' z edytowanego wyniku'}));
+      }, {'aria-label': 'Usuń ' + scoring.speciesLabel(species.value) + ' z edytowanego wyniku'}));
       list.append(container);
       fields.set(container, {species, length, original});
       append.disabled = fields.size >= limit;
@@ -141,7 +141,7 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
         if (!fish.length || (!allowUnqualified && !unchanged && !scoring.qualifies(fish.length, rules[fish.species]))) {
           length.focus();
           if (!fish.length) throw new Error('Długość ryby musi być większa od zera.');
-          throw new Error(fish.species + ': podaj długość co najmniej ' + cm(rules[fish.species].minimum) + '.');
+          throw new Error(scoring.speciesLabel(fish.species) + ': podaj długość co najmniej ' + cm(rules[fish.species].minimum) + '.');
         }
         return fish;
       });
@@ -158,7 +158,7 @@ function bindRankingView({read, change, speciesNames, button, cm, pts, onTransfe
     const list = document.createElement('ul');
     for (const fish of row.catches) {
       const item = document.createElement('li');
-      item.textContent = fish.species;
+      item.textContent = scoring.speciesLabel(fish.species);
       for (const value of [cm(fish.length), pts(fish.points)]) {
         const measure = document.createElement('span');
         measure.className = 'fish-value';

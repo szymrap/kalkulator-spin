@@ -2,17 +2,22 @@
 <html lang="pl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="application-version" content="0.6.4">
+<meta name="application-version" content="0.6.5">
 <meta name="theme-color" content="#102f2e">
-<link rel="manifest" href="manifest.webmanifest?v=0.6.4">
+<link rel="manifest" href="manifest.webmanifest?v=0.6.5">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>SpinCup</title>
-<link rel="stylesheet" href="css/style.css?v=0.6.4">
+<link rel="stylesheet" href="css/style.css?v=0.6.5">
 <header>
 <div class="bar">
 <h1><img src="icons/icon-192.png" width="76" height="76" alt="">SpinCup</h1>
-<button class="ghost" id="settings" disabled>Ustawienia</button>
+<button class="ghost icon-button" id="settings" aria-label="Ustawienia" title="Ustawienia" disabled>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<circle cx="12" cy="12" r="3"/>
+<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.08A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.08A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.08A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.5 1h.1a2 2 0 0 1 0 4h-.08A1.65 1.65 0 0 0 19.4 15z"/>
+</svg>
+</button>
 </div>
 <p class="pwa-note" id="pwaStatus" role="status" hidden></p>
 <nav class="screen-nav" aria-label="Widok aplikacji">
@@ -75,7 +80,7 @@
 <footer class="site-footer">
 © Szymon Rąpała<br>
 <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a><br>
-ver. 0.6.4
+ver. 0.6.5
 </footer>
 <dialog id="rulesDialog" aria-labelledby="rulesTitle">
 <form id="rulesForm">
@@ -91,8 +96,11 @@ ver. 0.6.4
 <div class="row"><button id="restore" type="button">Przywróć domyślne</button><button class="primary" type="submit">Zapisz ustawienia</button></div>
 <p id="settingsStatus" role="status"></p>
 </form>
+<div class="install-section" id="installSection" role="group" aria-labelledby="installSectionTitle" hidden>
+<h3 id="installSectionTitle">Aplikacja</h3>
 <button type="button" class="ghost" id="installApp" hidden>Zainstaluj aplikację</button>
 <small id="installAdvice" hidden>Zalecamy korzystanie z aplikacji i jej instalację w przeglądarce Chrome, Edge lub Safari.</small>
+</div>
 </dialog>
 <dialog id="deleteFishDialog" aria-labelledby="deleteFishQuestion">
 <form method="dialog">
@@ -195,18 +203,18 @@ ver. 0.6.4
 <div class="row"><button>Zamknij</button></div>
 </form>
 </dialog>
-<script src="vendor/pdfmake/pdfmake.min.js?v=0.6.4"></script>
-<script src="vendor/pdfmake/vfs_fonts.js?v=0.6.4"></script>
-<script src="vendor/exceljs/exceljs.min.js?v=0.6.4"></script>
-<script src="js/scoring.js?v=0.6.4"></script>
-<script src="js/settings.js?v=0.6.4"></script>
-<script src="js/session.js?v=0.6.4"></script>
-<script src="js/workspace.js?v=0.6.4"></script>
-<script src="js/ranking.js?v=0.6.4"></script>
-<script src="js/archive.js?v=0.6.4"></script>
-<script src="js/ranking-export.js?v=0.6.4"></script>
-<script src="js/archive-view.js?v=0.6.4"></script>
-<script src="js/ranking-view.js?v=0.6.4"></script>
-<script src="js/app.js?v=0.6.4"></script>
-<script src="js/pwa.js?v=0.6.4"></script>
+<script src="vendor/pdfmake/pdfmake.min.js?v=0.6.5"></script>
+<script src="vendor/pdfmake/vfs_fonts.js?v=0.6.5"></script>
+<script src="vendor/exceljs/exceljs.min.js?v=0.6.5"></script>
+<script src="js/scoring.js?v=0.6.5"></script>
+<script src="js/settings.js?v=0.6.5"></script>
+<script src="js/session.js?v=0.6.5"></script>
+<script src="js/workspace.js?v=0.6.5"></script>
+<script src="js/ranking.js?v=0.6.5"></script>
+<script src="js/archive.js?v=0.6.5"></script>
+<script src="js/ranking-export.js?v=0.6.5"></script>
+<script src="js/archive-view.js?v=0.6.5"></script>
+<script src="js/ranking-view.js?v=0.6.5"></script>
+<script src="js/app.js?v=0.6.5"></script>
+<script src="js/pwa.js?v=0.6.5"></script>
 </html>

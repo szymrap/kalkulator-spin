@@ -27,6 +27,11 @@ const scoring = (() => {
   group(['Jaź', 'Kleń'], 25, 200, 40);
   group(['Okoń'], 20, 100, 20, 0);
 
+  /** Returns the visible label for a stored species name. */
+  function speciesLabel(name) {
+    return name === 'Pstrąg potokowy' ? 'Pstrąg' : name;
+  }
+
   /**
    * Converts centimetres from the keypad or settings to integer millimetres.
    * @param {string} value Validated input with at most one decimal digit and a comma separator.
@@ -60,7 +65,7 @@ const scoring = (() => {
     return rule.basePoints + extraCentimetres * rule.increment;
   }
 
-  return {defaults, measurement, qualifies, score};
+  return {defaults, speciesLabel, measurement, qualifies, score};
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = scoring;

@@ -1,6 +1,6 @@
 'use strict';
 
-const {defaults, measurement, qualifies, score} = scoring;
+const {defaults, speciesLabel, measurement, qualifies, score} = scoring;
 const speciesNames = Object.keys(defaults).sort((a,b) => a.localeCompare(b,'pl'));
 let state;
 let database;
@@ -23,10 +23,10 @@ function button(label, action, attrs = {}) {
   return item;
 }
 
-for (const name of speciesNames) species.add(new Option(name,name));
+for (const name of speciesNames) species.add(new Option(speciesLabel(name),name));
 species.value = 'Okoń';
 for (const name of ['Okoń','Szczupak','Sandacz','Pstrąg potokowy','Kleń','Boleń']) {
-  el('shortcuts').append(button(name, () => {species.value = name; renderEntry();}, {'data-species':name}));
+  el('shortcuts').append(button(speciesLabel(name), () => {species.value = name; renderEntry();}, {'data-species':name}));
 }
 function enter(key) {
   if (key === '⌫') input = input.slice(0,-1);
@@ -146,7 +146,7 @@ function renderResults() {
     const info = document.createElement('div');
     info.className = 'fish';
     const name = document.createElement('b');
-    name.textContent = fish.species;
+    name.textContent = speciesLabel(fish.species);
     const addTag = (label, className) => {
       const tag = document.createElement('span');
       tag.className = className;
@@ -170,7 +170,7 @@ function renderResults() {
     }, {'aria-label':'Edytuj rybę ' + (index + 1)}));
     controls.append(button('×', () => {
       const dialog = el('deleteFishDialog');
-      el('deleteFishDetails').textContent = fish.species + ' ' + cm(fish.length).replace(' cm','cm');
+      el('deleteFishDetails').textContent = speciesLabel(fish.species) + ' ' + cm(fish.length).replace(' cm','cm');
       el('confirmDeleteFish').onclick = async () => {
         dialog.close();
         await changeCatches(next => next.catches.splice(index, 1), () => {
@@ -185,7 +185,7 @@ function renderResults() {
   });
   el('total').textContent = pts(total);
   el('longest').textContent = longest ? cm(longest.length) : '—';
-  el('longestSpecies').textContent = longest?.species ?? '';
+  el('longestSpecies').textContent = longest ? speciesLabel(longest.species) : '';
   el('empty').hidden = catches.length > 0;
   el('fishNumberHeading').hidden = catches.length === 0;
   el('count').textContent = catches.length + ' / ' + limit;

@@ -109,7 +109,7 @@ function bindSettingsDialog({getSettings, speciesNames, selectedSpecies, needsRa
   const warning = el('scoringWarningDialog');
   let saving = false;
 
-  for (const name of speciesNames) ruleSpecies.add(new Option(name, name));
+  for (const name of speciesNames) ruleSpecies.add(new Option(scoring.speciesLabel(name), name));
 
   function loadRule() {
     const rule = getSettings().rules[ruleSpecies.value];

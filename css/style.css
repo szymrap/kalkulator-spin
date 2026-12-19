@@ -34,8 +34,31 @@ header {
   gap: 12px;
 }
 
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+}
+
+.install-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.install-section h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+#settingsStatus:empty {
+  display: none;
+}
+
 #installApp {
-  margin-top: 12px;
   color: var(--green);
   font-size: .9rem;
 }
@@ -692,10 +715,6 @@ form {
 @media (max-width: 400px) {
   .result-actions button {
     font-size: .875rem;
-    padding-inline: 8px;
-  }
-
-  .bar #settings {
     padding-inline: 8px;
   }
 

@@ -2,6 +2,7 @@
 
 (() => {
   const install = document.getElementById('installApp');
+  const installSection = document.getElementById('installSection');
   const advice = document.getElementById('installAdvice');
   const instructions = document.getElementById('installInstructions');
   const status = document.getElementById('pwaStatus');
@@ -27,6 +28,7 @@
 
   function showInstall() {
     const available = !installed && !isStandalone() && (deferredPrompt || manual);
+    installSection.hidden = !available;
     install.hidden = !available;
     advice.hidden = !available;
   }
