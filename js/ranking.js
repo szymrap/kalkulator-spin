@@ -33,12 +33,22 @@ const rankingLogic = (({qualifies, score}) => {
     });
   }
 
-  const dateTime = new Intl.DateTimeFormat('pl-PL', {dateStyle: 'short', timeStyle: 'short'});
+  const date = new Intl.DateTimeFormat('pl-PL', {day: '2-digit', month: '2-digit', year: 'numeric'});
+
+  function defaultRankingName(archives, now) {
+    const base = 'Nowy ranking · ' + date.format(now);
+    const names = new Set(archives.map(archive => archive.name));
+    let name = base;
+    for (let number = 2; names.has(name); number++) {
+      name = base + ' (' + number + ')';
+    }
+    return name;
+  }
 
   function addResult(state, name, createId = () => crypto.randomUUID(), now = new Date()) {
     state.active ??= {
       id: createId(),
-      name: 'Szybki ranking · ' + dateTime.format(now),
+      name: defaultRankingName(state.archives, now),
       createdAt: now.toISOString(),
       entries: [],
     };

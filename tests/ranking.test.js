@@ -22,13 +22,13 @@ test('ranks by points, then measured length, with competition places and NK at N
 });
 
 test('transfers the catch list and gives a new ranking a stable ID on its first entrant', () => {
-  const state = {active: null, catches: [perch(201)]};
+  const state = {active: null, archives: [], catches: [perch(201)]};
   const ids = ['ranking1', 'entrant1', 'entrant2'][Symbol.iterator]();
   const id = () => ids.next().value;
-  const now = new Date('2026-12-13T14:30:00Z');
+  const now = new Date(2026, 11, 13, 14, 30);
   addResult(state, 'Team A', id, now);
   assert.equal(state.active.id, 'ranking1');
-  assert.match(state.active.name, /^Szybki ranking/);
+  assert.equal(state.active.name, 'Nowy ranking · 13.12.2026');
   assert.deepEqual(state.catches, []);
   state.active.name = 'Puchar Koła';
   addResult(state, 'NK', id, now);
@@ -38,6 +38,26 @@ test('transfers the catch list and gives a new ranking a stable ID on its first 
     {id: 'entrant1', name: 'Team A', catches: [perch(201)]},
     {id: 'entrant2', name: 'NK', catches: []},
   ]);
+});
+
+test('new rankings on the same day receive the first unused name without changing archived names', () => {
+  const state = {active: null, archives: [], catches: [], settings: {rules: defaults, limit: 15}};
+  let nextId = 0;
+  const id = () => String(++nextId);
+  const now = new Date(2026, 11, 19, 12);
+  const base = 'Nowy ranking · 19.12.2026';
+  for (const expected of [base, base + ' (2)', base + ' (3)']) {
+    addResult(state, 'Zawodnik', id, now);
+    assert.equal(state.active.name, expected);
+    finish(state, now);
+  }
+  assert.equal(new Set(state.archives.map(archive => archive.id)).size, 3);
+  state.archives = state.archives.filter(archive => archive.name !== base + ' (2)');
+  addResult(state, 'Zawodnik', id, now);
+  assert.equal(state.active.name, base + ' (2)');
+  finish(state, now);
+  addResult(state, 'Zawodnik', id, new Date(2026, 11, 20, 12));
+  assert.equal(state.active.name, 'Nowy ranking · 20.12.2026');
 });
 
 test('finishing freezes places, catches, points and rules before clearing the calculator', () => {
