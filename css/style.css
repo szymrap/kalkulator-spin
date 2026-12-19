@@ -352,8 +352,15 @@ form {
   margin-bottom: 12px;
 }
 
-#addToRanking {
+.result-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 14px;
+}
+
+.result-actions button {
+  min-width: 0;
 }
 
 #rankingTransferStatus, .ranking-best, .archive-meta {
@@ -683,6 +690,11 @@ form {
 }
 
 @media (max-width: 400px) {
+  .result-actions button {
+    font-size: .875rem;
+    padding-inline: 8px;
+  }
+
   .bar #settings {
     padding-inline: 8px;
   }

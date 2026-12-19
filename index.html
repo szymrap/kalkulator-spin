@@ -2,13 +2,13 @@
 <html lang="pl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="application-version" content="0.6.3">
+<meta name="application-version" content="0.6.4">
 <meta name="theme-color" content="#102f2e">
-<link rel="manifest" href="manifest.webmanifest?v=0.6.3">
+<link rel="manifest" href="manifest.webmanifest?v=0.6.4">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>SpinCup</title>
-<link rel="stylesheet" href="css/style.css?v=0.6.3">
+<link rel="stylesheet" href="css/style.css?v=0.6.4">
 <header>
 <div class="bar">
 <h1><img src="icons/icon-192.png" width="76" height="76" alt="">SpinCup</h1>
@@ -35,9 +35,12 @@
 </div>
 </section>
 <section aria-labelledby="resultsTitle">
-<div class="row"><h2 id="resultsTitle">Wynik zawodnika</h2><button id="next">Następny zawodnik</button></div>
+<h2 id="resultsTitle">Wynik zawodnika</h2>
 <div class="summary"><div><small>Suma punktów</small><strong id="total" aria-live="polite">0 pkt</strong></div><div><small>Najdłuższa ryba</small><strong id="longest">—</strong><small id="longestSpecies"></small></div></div>
+<div class="result-actions">
 <button class="primary" id="addToRanking">Dodaj do rankingu</button>
+<button id="next">Następny zawodnik</button>
+</div>
 <p id="sessionStatus" role="status" hidden></p>
 <p id="rankingTransferStatus" role="status" hidden></p>
 <div class="row"><h2>Ryby</h2><small id="count">0 / 15</small></div>
@@ -72,7 +75,7 @@
 <footer class="site-footer">
 © Szymon Rąpała<br>
 <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a><br>
-ver. 0.6.3
+ver. 0.6.4
 </footer>
 <dialog id="rulesDialog" aria-labelledby="rulesTitle">
 <form id="rulesForm">
@@ -192,18 +195,18 @@ ver. 0.6.3
 <div class="row"><button>Zamknij</button></div>
 </form>
 </dialog>
-<script src="vendor/pdfmake/pdfmake.min.js?v=0.6.3"></script>
-<script src="vendor/pdfmake/vfs_fonts.js?v=0.6.3"></script>
-<script src="vendor/exceljs/exceljs.min.js?v=0.6.3"></script>
-<script src="js/scoring.js?v=0.6.3"></script>
-<script src="js/settings.js?v=0.6.3"></script>
-<script src="js/session.js?v=0.6.3"></script>
-<script src="js/workspace.js?v=0.6.3"></script>
-<script src="js/ranking.js?v=0.6.3"></script>
-<script src="js/archive.js?v=0.6.3"></script>
-<script src="js/ranking-export.js?v=0.6.3"></script>
-<script src="js/archive-view.js?v=0.6.3"></script>
-<script src="js/ranking-view.js?v=0.6.3"></script>
-<script src="js/app.js?v=0.6.3"></script>
-<script src="js/pwa.js?v=0.6.3"></script>
+<script src="vendor/pdfmake/pdfmake.min.js?v=0.6.4"></script>
+<script src="vendor/pdfmake/vfs_fonts.js?v=0.6.4"></script>
+<script src="vendor/exceljs/exceljs.min.js?v=0.6.4"></script>
+<script src="js/scoring.js?v=0.6.4"></script>
+<script src="js/settings.js?v=0.6.4"></script>
+<script src="js/session.js?v=0.6.4"></script>
+<script src="js/workspace.js?v=0.6.4"></script>
+<script src="js/ranking.js?v=0.6.4"></script>
+<script src="js/archive.js?v=0.6.4"></script>
+<script src="js/ranking-export.js?v=0.6.4"></script>
+<script src="js/archive-view.js?v=0.6.4"></script>
+<script src="js/ranking-view.js?v=0.6.4"></script>
+<script src="js/app.js?v=0.6.4"></script>
+<script src="js/pwa.js?v=0.6.4"></script>
 </html>
