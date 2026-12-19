@@ -95,7 +95,7 @@
         worker.postMessage({type: 'offline-status'}, [channel.port2]);
       });
       if (result?.ready && result.version === version) {
-        showStatus('Gotowa do pracy offline.');
+        showStatus('');
       } else {
         showStatus('Tryb offline nie jest gotowy. Otwórz kalkulator z dostępem do internetu.');
       }

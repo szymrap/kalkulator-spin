@@ -32,15 +32,22 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
-.header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-left: auto;
+#installApp {
+  margin-top: 12px;
+  color: var(--green);
+  font-size: .9rem;
+}
+
+#installAdvice {
+  margin-top: 8px;
+}
+
+@media (max-width: 740px), (pointer: coarse) and (max-height: 500px) {
+  #installAdvice {
+    display: none;
+  }
 }
 
 .pwa-note {
@@ -73,7 +80,15 @@ h1, h2, p {
 }
 
 h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: clamp(1.13rem, 3vw, 1.65rem);
+}
+
+h1 img {
+  flex: none;
+  border-radius: 22%;
 }
 
 h2 {
@@ -604,6 +619,13 @@ form {
   }
   .bar, main {
     padding: 12px;
+  }
+  .bar, h1 {
+    gap: 8px;
+  }
+  h1 img {
+    width: 36px;
+    height: 36px;
   }
   .screen-nav {
     padding-inline: 12px;
