@@ -25,12 +25,14 @@
   const sdk = window.DoMiaryFirebaseSDK;
   const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const localTest = localHost && ['http:', 'https:'].includes(location.protocol);
+  const hosted = location.origin === 'https://domiary.web.app';
+  const actionSettings = hosted ? {url: 'https://domiary.web.app/'} : undefined;
 
-  // The account form is limited to the agreed local test phase, pending a hosting decision.
-  if (!localTest || !sdk) {
+  // Only serve the account form on loopback or the dedicated HTTPS hosting site.
+  if ((!localTest && !hosted) || !sdk) {
     if (location.protocol === 'file:') {
       summary.textContent = 'Aby przetestować konto, otwórz DoMiary! przez localhost.';
-    } else if (localTest) {
+    } else if (localTest || hosted) {
       summary.textContent = 'Konto jest niedostępne.';
     } else {
       el('accountSection').hidden = true;
@@ -160,7 +162,7 @@
     void perform(async () => {
       if (mode === 'reset') {
         try {
-          await sdk.sendPasswordResetEmail(auth, email);
+          await sdk.sendPasswordResetEmail(auth, email, actionSettings);
         } catch (error) {
           if (error?.code !== 'auth/user-not-found') throw error;
         }
@@ -169,7 +171,7 @@
         const credential = await sdk.createUserWithEmailAndPassword(auth, email, secret);
         user = credential.user;
         try {
-          await sdk.sendEmailVerification(user);
+          await sdk.sendEmailVerification(user, actionSettings);
           showMessage('Konto utworzone. Wysłaliśmy wiadomość z linkiem potwierdzającym.');
         } catch {
           showMessage('Konto utworzone. Nie udało się wysłać wiadomości. Użyj przycisku „Wyślij ponownie”.', true);
@@ -184,7 +186,7 @@
 
   el('accountResend').onclick = () => void perform(async () => {
     if (!user || !navigator.onLine) return;
-    await sdk.sendEmailVerification(user);
+    await sdk.sendEmailVerification(user, actionSettings);
     showMessage('Wysłano wiadomość z linkiem potwierdzającym.');
   });
   el('accountCheckVerification').onclick = () => void perform(async () => {
@@ -203,7 +205,7 @@
 
   try {
     // The test emulator uses a separate demo project and only accepts a loopback connection.
-    const useEmulator = new URLSearchParams(location.search).get('auth-emulator') === '1';
+    const useEmulator = localTest && new URLSearchParams(location.search).get('auth-emulator') === '1';
     const config = useEmulator ? {
       apiKey: 'demo-domiary-key',
       projectId: 'demo-domiary',
