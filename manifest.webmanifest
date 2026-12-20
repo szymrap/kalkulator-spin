@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "SpinCup",
-  "short_name": "SpinCup",
-  "description": "Kalkulator punktów i ranking zawodów spinningowych",
+  "name": "DoMiary!",
+  "short_name": "DoMiary!",
+  "description": "Kalkulator punktów i ranking zawodów wędkarskich",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",

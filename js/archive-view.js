@@ -82,7 +82,7 @@ function bindArchiveTransfer({read, change}) {
       try {
         const chosen = selected.filter(({input}) => input.checked).map(({archive}) => archive);
         const contents = archiveFiles.serialize(chosen);
-        const name = 'SpinCup-archiwum-' + new Date().toISOString().slice(0, 10) + '.json';
+        const name = 'DoMiary!-archiwum-' + new Date().toISOString().slice(0, 10) + '.json';
         rankingExport.download(new Blob([contents], {type: 'application/json'}), name);
         exportDialog.close();
       } catch (error) {

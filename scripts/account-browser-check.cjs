@@ -7,7 +7,7 @@ const {join, extname} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const http = require('node:http');
 const root = join(__dirname, '..');
-const temp = mkdtempSync(join(tmpdir(), 'spincup-account-browser-'));
+const temp = mkdtempSync(join(tmpdir(), 'domiary-account-browser-'));
 const profile = join(temp, 'profile');
 let available = true;
 let current;
@@ -25,7 +25,7 @@ const server = http.createServer((request, response) => {
 });
 
 async function browser(initialUrl, userProfile = profile, setup) {
-  const child = spawn(process.env.SPINCUP_CHROME || 'google-chrome', [
+  const child = spawn(process.env.DOMIARY_CHROME || 'google-chrome', [
     '--headless', '--disable-gpu', '--disable-dev-shm-usage', '--no-first-run',
     '--disable-background-networking', '--remote-debugging-pipe',
     '--user-data-dir=' + userProfile, 'about:blank',
@@ -122,7 +122,7 @@ const firstPassword = 'LocalTest-Safe-1234';
 const secondPassword = 'LocalTest-Safe-5678';
 
 async function codeFor(type) {
-  const response = await fetch(emulator + '/emulator/v1/projects/demo-spincup/oobCodes');
+  const response = await fetch(emulator + '/emulator/v1/projects/demo-domiary/oobCodes');
   assert.ok(response.ok, 'Authentication emulator is available');
   const {oobCodes} = await response.json();
   const code = oobCodes.findLast(item => item.email === email && item.requestType === type);
@@ -131,7 +131,7 @@ async function codeFor(type) {
 }
 
 async function applyCode(method, payload) {
-  const response = await fetch(emulator + '/identitytoolkit.googleapis.com/v1/accounts:' + method + '?key=demo-spincup-key', {
+  const response = await fetch(emulator + '/identitytoolkit.googleapis.com/v1/accounts:' + method + '?key=demo-domiary-key', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(payload),
@@ -148,7 +148,7 @@ const deadline = setTimeout(() => {
 
 (async () => {
   // Always use a demo project. The test must never register a real Firebase user.
-  await fetch(emulator + '/emulator/v1/projects/demo-spincup/oobCodes').then(response => {
+  await fetch(emulator + '/emulator/v1/projects/demo-domiary/oobCodes').then(response => {
     assert.ok(response.ok, 'Start the Firebase Auth emulator on port 9099 before running this test');
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -157,6 +157,7 @@ const deadline = setTimeout(() => {
   await first.send('Emulation.setDeviceMetricsOverride', {width: 320, height: 844, mobile: false, deviceScaleFactor: 1});
   await ui(first, `
     await ready();
+    check(document.title === 'DoMiary!' && document.querySelector('h1').textContent === 'DoMiary!', 'New app branding');
     await press('25');
     click('addToRanking');
     el('rankingName').value = 'Test archiwum przed logowaniem';

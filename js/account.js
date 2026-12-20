@@ -22,14 +22,14 @@
   const submit = el('accountSubmit');
   const message = el('accountStatus');
   const connectivity = el('accountConnectivity');
-  const sdk = window.SpinCupFirebaseSDK;
+  const sdk = window.DoMiaryFirebaseSDK;
   const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const localTest = localHost && ['http:', 'https:'].includes(location.protocol);
 
   // The account form is limited to the agreed local test phase, pending a hosting decision.
   if (!localTest || !sdk) {
     if (location.protocol === 'file:') {
-      summary.textContent = 'Aby przetestować konto, otwórz SpinCup przez localhost.';
+      summary.textContent = 'Aby przetestować konto, otwórz DoMiary! przez localhost.';
     } else if (localTest) {
       summary.textContent = 'Konto jest niedostępne.';
     } else {
@@ -205,9 +205,9 @@
     // The test emulator uses a separate demo project and only accepts a loopback connection.
     const useEmulator = new URLSearchParams(location.search).get('auth-emulator') === '1';
     const config = useEmulator ? {
-      apiKey: 'demo-spincup-key',
-      projectId: 'demo-spincup',
-      authDomain: 'demo-spincup.firebaseapp.com',
+      apiKey: 'demo-domiary-key',
+      projectId: 'demo-domiary',
+      authDomain: 'demo-domiary.firebaseapp.com',
     } : firebaseConfig;
     const app = sdk.initializeApp(config);
     auth = sdk.initializeAuth(app, {
