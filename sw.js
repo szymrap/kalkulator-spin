@@ -1,6 +1,6 @@
 'use strict';
 
-const version = '0.6.6';
+const version = '0.7.2';
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'kalkulator-spin:' + scope.href + ':';
 const cacheName = cachePrefix + version;
@@ -10,6 +10,8 @@ const assets = [
   'vendor/pdfmake/pdfmake.min.js',
   'vendor/pdfmake/vfs_fonts.js',
   'vendor/exceljs/exceljs.min.js',
+  'vendor/firebase/auth.min.js',
+  'js/account.js',
   'js/scoring.js',
   'js/settings.js',
   'js/session.js',

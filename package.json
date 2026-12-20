@@ -1,0 +1,13 @@
+{
+  "name": "spincup",
+  "private": true,
+  "scripts": {
+    "build:firebase": "esbuild scripts/firebase-auth-sdk.js --bundle --platform=browser --format=iife --global-name=SpinCupFirebaseSDK --target=es2020 --minify --legal-comments=external --outfile=vendor/firebase/auth.min.js",
+    "test": "node --test",
+    "test:account-browser": "node scripts/account-browser-check.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "firebase": "13.5.1"
+  }
+}

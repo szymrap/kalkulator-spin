@@ -43,15 +43,53 @@ header {
   flex: none;
 }
 
-.install-section {
+.settings-section {
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 
-.install-section h3 {
+.settings-section h3 {
   margin: 0 0 10px;
   font-size: 1rem;
+}
+
+.account-summary small {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.account-content {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.account-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.account-links button {
+  font-size: .875rem;
+}
+
+.account-connectivity,
+#accountStatus {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+#accountSignedInEmail {
+  overflow-wrap: anywhere;
+}
+
+#accountStatus.account-error {
+  color: #925016;
 }
 
 #settingsStatus:empty {
@@ -191,7 +229,7 @@ label {
   font-size: .875rem;
 }
 
-select, input[type=number], input[type=text], .measure input, .result-fish input {
+select, input[type=number], input[type=text], input[type=email], input[type=password], .measure input, .result-fish input {
   display: block;
   width: 100%;
   margin-top: 5px;

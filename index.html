@@ -2,13 +2,13 @@
 <html lang="pl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="application-version" content="0.6.6">
+<meta name="application-version" content="0.7.2">
 <meta name="theme-color" content="#102f2e">
-<link rel="manifest" href="manifest.webmanifest?v=0.6.6">
+<link rel="manifest" href="manifest.webmanifest?v=0.7.2">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>SpinCup</title>
-<link rel="stylesheet" href="css/style.css?v=0.6.6">
+<link rel="stylesheet" href="css/style.css?v=0.7.2">
 <header>
 <div class="bar">
 <h1><img src="icons/icon-192.png" width="76" height="76" alt="">SpinCup</h1>
@@ -80,7 +80,7 @@
 <footer class="site-footer">
 © Szymon Rąpała<br>
 <a href="mailto:rompacz00@gmail.com">rompacz00@gmail.com</a><br>
-ver. 0.6.6
+ver. 0.7.2
 </footer>
 <dialog id="rulesDialog" aria-labelledby="rulesTitle">
 <form id="rulesForm">
@@ -96,11 +96,44 @@ ver. 0.6.6
 <div class="row"><button id="restore" type="button">Przywróć domyślne</button><button class="primary" type="submit">Zapisz ustawienia</button></div>
 <p id="settingsStatus" role="status"></p>
 </form>
-<div class="install-section" id="installSection" role="group" aria-labelledby="installSectionTitle" hidden>
+<div class="settings-section" id="accountSection" role="group" aria-labelledby="accountSectionTitle">
+<h3 id="accountSectionTitle">Konto sędziego</h3>
+<div class="row account-summary">
+<small id="accountSummary" role="status">Sprawdzanie sesji…</small>
+<button type="button" id="openAccount" disabled>Zaloguj się</button>
+</div>
+</div>
+<div class="settings-section" id="installSection" role="group" aria-labelledby="installSectionTitle" hidden>
 <h3 id="installSectionTitle">Aplikacja</h3>
 <button type="button" class="ghost" id="installApp" hidden>Zainstaluj aplikację</button>
 <small id="installAdvice" hidden>Zalecamy korzystanie z aplikacji i jej instalację w przeglądarce Chrome, Edge lub Safari.</small>
 </div>
+</dialog>
+<dialog id="accountDialog" aria-labelledby="accountTitle">
+<div class="row"><h2 id="accountTitle">Logowanie</h2><button type="button" id="closeAccount">Zamknij</button></div>
+<p class="account-connectivity" id="accountConnectivity" role="status" hidden>Brak internetu. Kalkulator i lokalne rankingi nadal działają.</p>
+<form id="accountForm" class="account-content">
+<label>E-mail<input id="accountEmail" type="email" name="email" autocomplete="username" autocapitalize="none" required></label>
+<label id="accountPasswordLabel">Hasło<input id="accountPassword" type="password" name="password" autocomplete="current-password" required></label>
+<label id="accountConfirmLabel" hidden>Powtórz hasło<input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8"></label>
+<button type="submit" class="primary" id="accountSubmit">Zaloguj się</button>
+<div class="row account-links">
+<button type="button" id="accountGoRegister">Załóż konto</button>
+<button type="button" id="accountGoReset">Nie pamiętam hasła</button>
+<button type="button" id="accountGoLogin" hidden>Wróć do logowania</button>
+</div>
+</form>
+<div id="accountDetails" class="account-content" hidden>
+<p><strong id="accountSignedInEmail"></strong></p>
+<small id="accountVerified"></small>
+<div class="account-links" id="accountVerifyActions">
+<button type="button" id="accountResend">Wyślij ponownie</button>
+<button type="button" id="accountCheckVerification">Sprawdź potwierdzenie</button>
+</div>
+<p class="account-connectivity">Zapisywanie rankingów w chmurze pojawi się w następnym etapie.</p>
+<button type="button" id="accountSignOut">Wyloguj się</button>
+</div>
+<p id="accountStatus" role="status" hidden></p>
 </dialog>
 <dialog id="deleteFishDialog" aria-labelledby="deleteFishQuestion">
 <form method="dialog">
@@ -198,23 +231,25 @@ ver. 0.6.6
 <form method="dialog">
 <h2 id="installInstructionsTitle">Zainstaluj aplikację</h2>
 <p id="installSteps"></p>
-<p>Po dodaniu ikony uruchom aplikację z dostępem do internetu i poczekaj na komunikat „Gotowa do pracy offline”.</p>
+<p>Po dodaniu ikony uruchom aplikację z dostępem do internetu, aby pobrała pliki potrzebne do pracy offline.</p>
 <small id="installDataNote"></small>
 <div class="row"><button>Zamknij</button></div>
 </form>
 </dialog>
-<script src="vendor/pdfmake/pdfmake.min.js?v=0.6.6"></script>
-<script src="vendor/pdfmake/vfs_fonts.js?v=0.6.6"></script>
-<script src="vendor/exceljs/exceljs.min.js?v=0.6.6"></script>
-<script src="js/scoring.js?v=0.6.6"></script>
-<script src="js/settings.js?v=0.6.6"></script>
-<script src="js/session.js?v=0.6.6"></script>
-<script src="js/workspace.js?v=0.6.6"></script>
-<script src="js/ranking.js?v=0.6.6"></script>
-<script src="js/archive.js?v=0.6.6"></script>
-<script src="js/ranking-export.js?v=0.6.6"></script>
-<script src="js/archive-view.js?v=0.6.6"></script>
-<script src="js/ranking-view.js?v=0.6.6"></script>
-<script src="js/app.js?v=0.6.6"></script>
-<script src="js/pwa.js?v=0.6.6"></script>
+<script src="vendor/firebase/auth.min.js?v=0.7.2"></script>
+<script src="js/account.js?v=0.7.2"></script>
+<script src="vendor/pdfmake/pdfmake.min.js?v=0.7.2"></script>
+<script src="vendor/pdfmake/vfs_fonts.js?v=0.7.2"></script>
+<script src="vendor/exceljs/exceljs.min.js?v=0.7.2"></script>
+<script src="js/scoring.js?v=0.7.2"></script>
+<script src="js/settings.js?v=0.7.2"></script>
+<script src="js/session.js?v=0.7.2"></script>
+<script src="js/workspace.js?v=0.7.2"></script>
+<script src="js/ranking.js?v=0.7.2"></script>
+<script src="js/archive.js?v=0.7.2"></script>
+<script src="js/ranking-export.js?v=0.7.2"></script>
+<script src="js/archive-view.js?v=0.7.2"></script>
+<script src="js/ranking-view.js?v=0.7.2"></script>
+<script src="js/app.js?v=0.7.2"></script>
+<script src="js/pwa.js?v=0.7.2"></script>
 </html>
